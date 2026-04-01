@@ -52,6 +52,7 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select
   <span class="nodo-name" id="nodo-name">—</span>
   <span class="sep">│</span>
   <a class="tb-btn" href="index.html">← Volver</a>
+  <a class="tb-btn" id="btn-edit" href="#" style="display:none;color:#22d3ee;text-decoration:none">✎ Editar</a>
   <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
   <button class="tb-btn" id="btn-logout" style="color:#f87171;font-size:11px" title="Cerrar sesión">Salir</button>
   <div class="spacer"></div>
@@ -108,6 +109,15 @@ function applyTheme(){
 }
 $('btn-theme').onclick=()=>{currentTheme=currentTheme==='dark'?'light':'dark';applyTheme();};
 $('btn-logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});window.location.href='/login';};
+// Show edit button for admin/editor
+fetch('/api/me').then(r=>r.json()).then(d=>{
+  if(d.role==='admin'||d.role==='editor'){
+    const btn=$('btn-edit');btn.style.display='';
+    const p=new URLSearchParams(window.location.search);
+    const nodo=p.get('nodo');
+    if(nodo) btn.href='admin.html?load='+encodeURIComponent(nodo);
+  }
+}).catch(()=>{});
 
 function autoSize(dev){
   const n=dev.portTypes.length;
