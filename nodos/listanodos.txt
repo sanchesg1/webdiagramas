@@ -1,0 +1,35 @@
+Nodos/ACA (ACA)
+Nodos/AFA (AFA) - LISTO
+Nodos/AFA Pergamino (AFP) - LISTO
+Nodos/Agronort (AGR) - LISTO
+Nodos/Alsina (ALS)
+Nodos/Arsat Venado Tuerto (ARV)
+Nodos/Baradero (BAR)
+Nodos/Bogota Colombia (BOG)
+Nodos/Buenos Aires (BUE)
+Nodos/Campo (CAM) - LISTO
+Nodos/Carabelas (CAA)
+Nodos/Cargill (CAR) - LISTO
+Nodos/Chacabuco (CHA) - LISTO
+Nodos/Edificio Alem (EDA) - LISTO
+Nodos/Edificio Colon (EDC) 
+Nodos/Edificio Iribarne (EDI)
+Nodos/Edificio Venado Tuerto (EDV)
+Nodos/Indart (IIN) - LISTO
+Nodos/Junin (JUN)
+Nodos/La Dormida (CLD) - LISTO
+Nodos/Lalli (LAL) - LISTO
+Nodos/Lincoln (LIN)
+Nodos/Los Indios (IND) - LISTO
+Nodos/Montanari (MON) - LISTO
+Nodos/Obligado (OBL)
+Nodos/Parisi (PAR) - LISTO
+Nodos/Pergamino (PER)
+Nodos/Pila (PIL) 
+Nodos/Pop (POP) - LISTO
+Nodos/Roberto Cano (RCA)
+Nodos/Roca (ROC)
+Nodos/Salto (SAL)
+Nodos/Socorro (SOC) - LISTO
+Nodos/UNC (UNC)
+

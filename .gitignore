@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+
+# Nodos (cada instalación tiene los suyos)
+nodos/*.json
+
+# Base de datos de usuarios
+users.json
+
+# Pendientes de aprobación
+pendientes/

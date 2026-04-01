@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""
+Creador de Diagramas · Server
+
+pip install flask --break-system-packages
+python3 server.py
+"""
+
+import os, hashlib, json, time
+from functools import wraps
+from flask import Flask, request, jsonify, send_from_directory, redirect, session, abort
+
+# Cargar .env si existe
+if os.path.exists('.env'):
+    with open('.env') as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith('#') and '=' in line:
+                k, v = line.split('=', 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+# ==================== CONFIGURACIÓN ====================
+HOST = '0.0.0.0'
+PORT = int(os.environ.get('PORT', 8080))
+SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-key-cambiar-en-produccion')
+DB_FILE = 'users.json'
+NODOS_DIR = 'nodos'
+DEFAULT_ADMIN = os.environ.get('ADMIN_USER', 'admin')
+DEFAULT_PASS = os.environ.get('ADMIN_PASS', 'admin1234')
+# =========================================================
+
+app = Flask(__name__, static_folder=None)
+app.secret_key = SECRET_KEY
+app.config['PERMANENT_SESSION_LIFETIME'] = 86400 * 7
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+
+# ==================== USUARIOS ====================
+def load_users():
+    if os.path.exists(DB_FILE):
+        with open(DB_FILE, 'r') as f:
+            return json.load(f)
+    return {}
+
+def save_users(users):
+    with open(DB_FILE, 'w') as f:
+        json.dump(users, f, indent=2)
+
+def hash_pass(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def init_db():
+    if not os.path.exists(DB_FILE):
+        users = {
+            DEFAULT_ADMIN: {
+                'password': hash_pass(DEFAULT_PASS),
+                'role': 'admin',
+                'created': time.strftime('%Y-%m-%d %H:%M')
+            }
+        }
+        save_users(users)
+        print(f'  Usuario creado: {DEFAULT_ADMIN} / {DEFAULT_PASS}')
+
+# ==================== AUTH ====================
+def login_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if 'user' not in session:
+            if request.path.startswith('/api/'):
+                return jsonify({'error': 'No autenticado'}), 401
+            return redirect('/login')
+        return f(*args, **kwargs)
+    return decorated
+
+def admin_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if 'user' not in session:
+            return jsonify({'error': 'No autenticado'}), 401
+        users = load_users()
+        user = users.get(session['user'], {})
+        if user.get('role') != 'admin':
+            return jsonify({'error': 'No autorizado'}), 403
+        return f(*args, **kwargs)
+    return decorated
+
+# ==================== LOGIN ====================
+@app.route('/login')
+def login_page():
+    if 'user' in session:
+        return redirect('/')
+    return send_from_directory('.', 'login.html')
+
+@app.route('/api/login', methods=['POST'])
+def api_login():
+    data = request.get_json(silent=True) or {}
+    user = data.get('user', '').strip()
+    password = data.get('pass', '')
+    users = load_users()
+    u = users.get(user)
+    if not u or u['password'] != hash_pass(password):
+        return jsonify({'ok': False, 'error': 'Usuario o contraseña incorrectos'}), 401
+    session.permanent = True
+    session['user'] = user
+    session['role'] = u.get('role', 'viewer')
+    return jsonify({'ok': True, 'user': user, 'role': u.get('role')})
+
+@app.route('/api/logout', methods=['POST'])
+def api_logout():
+    session.clear()
+    return jsonify({'ok': True})
+
+@app.route('/api/me')
+@login_required
+def api_me():
+    users = load_users()
+    u = users.get(session['user'], {})
+    return jsonify({'user': session['user'], 'role': u.get('role', 'viewer')})
+
+# ==================== GESTIÓN DE USUARIOS ====================
+@app.route('/api/users', methods=['GET'])
+@admin_required
+def api_users_list():
+    users = load_users()
+    return jsonify([{'user': n, 'role': d.get('role', 'viewer'), 'created': d.get('created', '')} for n, d in users.items()])
+
+@app.route('/api/users', methods=['POST'])
+@admin_required
+def api_users_create():
+    data = request.get_json(silent=True) or {}
+    user = data.get('user', '').strip().lower()
+    password = data.get('pass', '')
+    role = data.get('role', 'viewer')
+    if not user or not password:
+        return jsonify({'ok': False, 'error': 'Usuario y contraseña requeridos'}), 400
+    if len(password) < 4:
+        return jsonify({'ok': False, 'error': 'Contraseña mínimo 4 caracteres'}), 400
+    if role not in ('admin', 'editor', 'viewer'):
+        role = 'viewer'
+    users = load_users()
+    if user in users:
+        return jsonify({'ok': False, 'error': 'El usuario ya existe'}), 409
+    users[user] = {'password': hash_pass(password), 'role': role, 'created': time.strftime('%Y-%m-%d %H:%M')}
+    save_users(users)
+    return jsonify({'ok': True})
+
+@app.route('/api/users/<username>', methods=['DELETE'])
+@admin_required
+def api_users_delete(username):
+    if username == session['user']:
+        return jsonify({'ok': False, 'error': 'No podés eliminarte a vos mismo'}), 400
+    users = load_users()
+    if username not in users:
+        return jsonify({'ok': False, 'error': 'Usuario no encontrado'}), 404
+    del users[username]
+    save_users(users)
+    return jsonify({'ok': True})
+
+@app.route('/api/users/<username>/password', methods=['PUT'])
+@admin_required
+def api_users_password(username):
+    data = request.get_json(silent=True) or {}
+    password = data.get('pass', '')
+    if len(password) < 4:
+        return jsonify({'ok': False, 'error': 'Contraseña mínimo 4 caracteres'}), 400
+    users = load_users()
+    if username not in users:
+        return jsonify({'ok': False, 'error': 'Usuario no encontrado'}), 404
+    users[username]['password'] = hash_pass(password)
+    save_users(users)
+    return jsonify({'ok': True})
+
+# ==================== PÁGINAS PROTEGIDAS ====================
+PENDING_DIR = 'pendientes'
+
+@app.route('/')
+@login_required
+def serve_index():
+    return send_from_directory('.', 'index.html')
+
+@app.route('/admin.html')
+@login_required
+def serve_admin():
+    users = load_users()
+    u = users.get(session['user'], {})
+    if u.get('role') not in ('admin', 'editor'):
+        return redirect('/')
+    return send_from_directory('.', 'admin.html')
+
+@app.route('/viewer.html')
+@login_required
+def serve_viewer():
+    return send_from_directory('.', 'viewer.html')
+
+@app.route('/nodos/<path:filename>')
+@login_required
+def serve_nodo(filename):
+    return send_from_directory(NODOS_DIR, filename)
+
+@app.route('/nodos/')
+@login_required
+def serve_nodos_dir():
+    files = [f for f in os.listdir(NODOS_DIR) if f.endswith('.json')] if os.path.isdir(NODOS_DIR) else []
+    links = ''.join(f'<a href="{f}">{f}</a><br>' for f in sorted(files))
+    return f'<html><body>{links}</body></html>'
+
+# ==================== GUARDAR DIAGRAMAS ====================
+@app.route('/api/save', methods=['POST'])
+@login_required
+def api_save():
+    """Admin guarda directo. Editor guarda como pendiente."""
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({'ok': False, 'error': 'Sin datos'}), 400
+    filename = data.get('filename', '').strip()
+    diagram = data.get('diagram')
+    if not filename or not diagram:
+        return jsonify({'ok': False, 'error': 'Falta filename o diagram'}), 400
+    if not filename.endswith('.json'):
+        filename += '.json'
+
+    users = load_users()
+    role = users.get(session['user'], {}).get('role', 'viewer')
+
+    if role == 'admin':
+        # Admin guarda directo en nodos/
+        with open(os.path.join(NODOS_DIR, filename), 'w') as f:
+            json.dump(diagram, f, indent=2)
+        return jsonify({'ok': True, 'status': 'saved', 'msg': 'Guardado en nodos/'})
+    elif role == 'editor':
+        # Editor guarda como pendiente
+        os.makedirs(PENDING_DIR, exist_ok=True)
+        pending_name = f"{int(time.time())}_{session['user']}_{filename}"
+        pending_data = {
+            'user': session['user'],
+            'filename': filename,
+            'timestamp': time.strftime('%Y-%m-%d %H:%M'),
+            'diagram': diagram
+        }
+        with open(os.path.join(PENDING_DIR, pending_name), 'w') as f:
+            json.dump(pending_data, f, indent=2)
+        return jsonify({'ok': True, 'status': 'pending', 'msg': 'Enviado para aprobación'})
+    else:
+        return jsonify({'ok': False, 'error': 'Sin permisos'}), 403
+
+# ==================== PENDIENTES (solo admin) ====================
+@app.route('/api/pending', methods=['GET'])
+@admin_required
+def api_pending_list():
+    os.makedirs(PENDING_DIR, exist_ok=True)
+    result = []
+    for f in sorted(os.listdir(PENDING_DIR)):
+        if not f.endswith('.json'):
+            continue
+        try:
+            with open(os.path.join(PENDING_DIR, f)) as fh:
+                data = json.load(fh)
+            nodo_name = ''
+            if data.get('diagram', {}).get('meta', {}).get('nodo'):
+                nodo_name = data['diagram']['meta']['nodo']
+            result.append({
+                'id': f,
+                'user': data.get('user', ''),
+                'filename': data.get('filename', ''),
+                'nodo': nodo_name,
+                'timestamp': data.get('timestamp', ''),
+                'devices': len(data.get('diagram', {}).get('devices', [])),
+                'connections': len(data.get('diagram', {}).get('connections', []))
+            })
+        except Exception:
+            pass
+    return jsonify(result)
+
+@app.route('/api/pending/<pid>/approve', methods=['POST'])
+@admin_required
+def api_pending_approve(pid):
+    path = os.path.join(PENDING_DIR, pid)
+    if not os.path.exists(path):
+        return jsonify({'ok': False, 'error': 'No encontrado'}), 404
+    with open(path) as f:
+        data = json.load(f)
+    filename = data.get('filename', 'diagrama.json')
+    with open(os.path.join(NODOS_DIR, filename), 'w') as f:
+        json.dump(data['diagram'], f, indent=2)
+    os.remove(path)
+    return jsonify({'ok': True, 'msg': f'{filename} aprobado y guardado'})
+
+@app.route('/api/pending/<pid>/reject', methods=['POST'])
+@admin_required
+def api_pending_reject(pid):
+    path = os.path.join(PENDING_DIR, pid)
+    if not os.path.exists(path):
+        return jsonify({'ok': False, 'error': 'No encontrado'}), 404
+    os.remove(path)
+    return jsonify({'ok': True, 'msg': 'Rechazado'})
+
+@app.route('/api/pending/<pid>/preview', methods=['GET'])
+@admin_required
+def api_pending_preview(pid):
+    path = os.path.join(PENDING_DIR, pid)
+    if not os.path.exists(path):
+        return jsonify({'error': 'No encontrado'}), 404
+    with open(path) as f:
+        data = json.load(f)
+    return jsonify(data.get('diagram', {}))
+
+# ==================== ARCHIVOS ESTÁTICOS ====================
+BLOCKED = {'server.py', 'users.json', '.gitignore', 'login.html', '.env'}
+
+@app.route('/<path:filename>')
+def serve_static(filename):
+    if filename in BLOCKED or filename.startswith('.') or filename.startswith('pendientes'):
+        abort(404)
+    if filename.endswith('.html'):
+        if 'user' not in session:
+            return redirect('/login')
+        return send_from_directory('.', filename)
+    if os.path.isfile(filename):
+        return send_from_directory('.', filename)
+    abort(404)
+
+
+if __name__ == '__main__':
+    os.makedirs(NODOS_DIR, exist_ok=True)
+    init_db()
+    print(f'\n  Creador de Diagramas · Server')
+    print(f'  http://{HOST}:{PORT}')
+    print(f'  Usuarios: {DB_FILE}\n')
+    app.run(host=HOST, port=PORT, debug=False, threaded=True)

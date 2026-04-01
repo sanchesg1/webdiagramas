@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creador de diagramas · LinkUp</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#2a2b2e;color:#e8e8e8;-webkit-font-smoothing:antialiased}
+.container{max-width:960px;margin:0 auto;padding:52px 28px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px;padding-bottom:24px;border-bottom:1px solid #3a3b3e}
+.header-left{}
+.header .logo{font-weight:600;font-size:24px;letter-spacing:-.3px;color:#f5f5f5}
+.header .sub{color:#8b8b8e;font-size:14px;margin-top:6px;font-weight:400;letter-spacing:.1px}
+.header-right{flex-shrink:0}
+.header-right img{height:32px;opacity:.7;filter:brightness(0) saturate(100%) invert(26%) sepia(60%) saturate(4500%) hue-rotate(258deg) brightness(85%) contrast(95%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:#333438;border:1px solid #3e3f43;border-radius:12px;padding:22px 24px;cursor:pointer;transition:all .2s ease;text-decoration:none;color:inherit;display:block}
+.card:hover{background:#3a3b40;border-color:#505156;box-shadow:0 4px 24px rgba(0,0,0,.25);transform:translateY(-1px)}
+.card .name{font-size:16px;font-weight:600;color:#f5f5f5;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+.card .meta{font-size:12px;color:#8b8b8e;line-height:1.9}
+.card .meta span{color:#b0b0b3}
+.empty{text-align:center;color:#6b6b6e;padding:64px 20px;font-size:14px;line-height:1.8}
+.empty code{background:#333438;padding:3px 8px;border-radius:6px;font-size:12px;font-family:'SF Mono',Monaco,Consolas,monospace}
+.empty a{color:#a78bfa;text-decoration:none}
+.empty a:hover{text-decoration:underline}
+.loading{text-align:center;color:#6b6b6e;padding:48px;font-size:14px}
+.loading .spinner{display:inline-block;width:22px;height:22px;border:2px solid #3e3f43;border-top-color:#a78bfa;border-radius:50%;animation:spin .6s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.admin-link{display:inline-block;margin-top:36px;color:#8b8b8e;font-size:13px;border:1px solid #3e3f43;border-radius:8px;padding:10px 20px;text-decoration:none;transition:all .2s;font-weight:500}
+.admin-link:hover{color:#f5f5f5;border-color:#505156;background:#333438}
+.error{color:#f87171;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">Creador de diagramas</div>
+      <div class="sub">Seleccioná un nodo para visualizar el diagrama</div>
+    </div>
+    <div class="header-right">
+      <img src="https://linkup.ar/images/linkup-white.svg" alt="LinkUp">
+    </div>
+  </div>
+  <div id="loading" class="loading"><div class="spinner"></div><br>Buscando nodos...</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none"></div>
+  <div style="text-align:center;margin-top:40px">
+    <span id="user-info" style="display:inline-block;color:#8b8b8e;font-size:12px;margin-bottom:12px"></span><br>
+    <a class="admin-link" href="admin.html" id="admin-link" style="display:none">Abrir editor de diagramas</a>
+    <button class="admin-link" id="btn-logout" style="margin-left:12px;cursor:pointer;color:#f87171;border-color:#f8717133" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesión</button>
+  </div>
+</div>
+
+<script>
+const grid=document.getElementById('grid');
+const empty=document.getElementById('empty');
+const loading=document.getElementById('loading');
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderCards(nodos){
+  grid.innerHTML='';
+  if(!nodos.length){
+    empty.style.display='block';
+    empty.innerHTML='No se encontraron archivos en <code>/nodos/</code><br><br>Creá diagramas desde el <a href="admin.html">editor</a>, guardalos como .json<br>y copialos a la carpeta <code>nodos/</code>';
+    return;
+  }
+  nodos.forEach(n=>{
+    const a=document.createElement('a');a.className='card';
+    a.href='viewer.html?nodo='+encodeURIComponent(n.file);
+    a.target='_blank';
+    a.innerHTML=`
+      <div class="name">${esc(n.name)}</div>
+      <div class="meta">
+        ${n.editor?'<div>Editor: <span>'+esc(n.editor)+'</span></div>':''}
+        ${n.fecha?'<div>Actualizado: <span>'+esc(n.fecha)+'</span></div>':''}
+      </div>
+    `;
+    grid.appendChild(a);
+  });
+}
+
+async function discoverNodos(){
+  try{
+    const resp=await fetch('nodos/');
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const html=await resp.text();
+    const jsonFiles=[];
+    const regex=/href=["']([^"']*\.json[^"']*)["']/gi;
+    let match;
+    while((match=regex.exec(html))!==null){
+      let fname=decodeURIComponent(match[1]);
+      if(fname.includes('/')) fname=fname.split('/').pop();
+      if(fname&&!jsonFiles.includes(fname)) jsonFiles.push(fname);
+    }
+    if(!jsonFiles.length){loading.style.display='none';renderCards([]);return;}
+    const promises=jsonFiles.map(async file=>{
+      try{
+        const r=await fetch('nodos/'+encodeURIComponent(file));
+        if(!r.ok) return{file,name:file.replace(/\.json$/i,'')};
+        const data=await r.json();
+        return{
+          file,
+          name:(data.meta&&data.meta.nodo)||file.replace(/\.json$/i,''),
+          editor:(data.meta&&data.meta.editor)||'',
+          fecha:(data.meta&&data.meta.fecha)||''
+        };
+      }catch(e){return{file,name:file.replace(/\.json$/i,'')};}
+    });
+    const nodos=await Promise.all(promises);
+    nodos.sort((a,b)=>a.name.localeCompare(b.name));
+    loading.style.display='none';
+    renderCards(nodos);
+  }catch(err){
+    loading.style.display='none';
+    empty.style.display='block';
+    empty.innerHTML='Error al leer la carpeta de nodos.<br><span class="error">'+esc(err.message)+'</span><br><br>Asegurate de estar sirviendo desde un web server<br><code>python3 -m http.server 8080</code>';
+  }
+}
+discoverNodos();
+// Check user role
+fetch('/api/me').then(r=>r.json()).then(d=>{
+  document.getElementById('user-info').textContent='Sesión: '+d.user+(d.role==='admin'?' (admin)':d.role==='editor'?' (editor)':'');
+  if(d.role==='admin'||d.role==='editor') document.getElementById('admin-link').style.display='inline-block';
+}).catch(()=>{});
+</script>
+</body>
+</html>
