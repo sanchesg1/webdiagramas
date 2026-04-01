@@ -1,0 +1,243 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO CHACABUCO",
+    "editor": "GINO ROCCHI",
+    "fecha": "25 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "RO_CHA-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "router",
+      "x": 631.0869565217391,
+      "y": 361.304347826087,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10607&filter_set=1"
+    },
+    {
+      "id": 2,
+      "label": "PaP_CHA-ING-204729",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 361.086956521739,
+      "y": 371.95652173913044,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10615&filter_set=1"
+    },
+    {
+      "id": 3,
+      "label": "PaP_CHA-OBL-02 (11Ghz)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 527.1739130434781,
+      "y": 183.695652173913,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11275&filter_set=1"
+    },
+    {
+      "id": 4,
+      "label": "TESTIGO ENERGIA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 525.8695652173914,
+      "y": 550.8695652173914,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10770&filter_set=1"
+    },
+    {
+      "id": 5,
+      "label": "PaP_CHA-RSAL-4188",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 731.3043478260873,
+      "y": 551.9565217391305,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10619&filter_set=1"
+    },
+    {
+      "id": 7,
+      "label": "PaP_CHA-OBL-01 (5.8Ghz)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1024.782608695652,
+      "y": 488.9130434782608,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=15986&filter_set=1"
+    }
+  ],
+  "connections": [
+    {
+      "id": 1774478116353,
+      "from": {
+        "devId": 2,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774478143639,
+      "from": {
+        "devId": 3,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 1
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774478167913,
+      "from": {
+        "devId": 4,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 8
+      },
+      "color": "#7c3aed",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774478196741,
+      "from": {
+        "devId": 5,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 9
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774478235347,
+      "from": {
+        "devId": 7,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 10
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    }
+  ],
+  "nextId": 8,
+  "colorIdx": 5,
+  "zoom": 0.92,
+  "panX": 0,
+  "panY": 0,
+  "metaPos": {
+    "x": 410,
+    "y": 9
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO UNC CAMPUS",
+    "editor": "GINO ROCCHI",
+    "fecha": "26 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "RO_UNC-CAMPUS",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "router",
+      "x": 572,
+      "y": 193,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11298&filter_set=1"
+    },
+    {
+      "id": 2,
+      "label": "LUMEN",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 327,
+      "y": 194,
+      "portLabels": {},
+      "cw": 195,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 3,
+      "label": "PS_UNC",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 703,
+      "y": 56,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11300&filter_set=1"
+    },
+    {
+      "id": 5,
+      "label": "CORTEVA",
+      "portTypes": [
+        "sfp"
+      ],
+      "type": "router",
+      "x": 714,
+      "y": 342,
+      "portLabels": {},
+      "cw": 205,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=19156&filter_set=1"
+    }
+  ],
+  "connections": [
+    {
+      "id": 1774548621184,
+      "from": {
+        "devId": 2,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774548752997,
+      "from": {
+        "devId": 3,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 4
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774548808859,
+      "from": {
+        "devId": 5,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 10
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    }
+  ],
+  "nextId": 6,
+  "colorIdx": 4,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "metaPos": {
+    "x": 328,
+    "y": 54
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

@@ -1,0 +1,792 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO JUNIN",
+    "editor": "GINO ROCCHI",
+    "fecha": "26 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "RO_JUN-01",
+      "portTypes": [
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 408.57142857142856,
+      "y": 244,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10482&filter_set=1"
+    },
+    {
+      "id": 4,
+      "label": "PaP_JUN-OBL-01 (MIMOSA11)",
+      "portTypes": [
+        "sfp"
+      ],
+      "type": "antenna",
+      "x": 134.28571428571428,
+      "y": 258.3333333333333,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10520&filter_set=1"
+    },
+    {
+      "id": 5,
+      "label": "PaP_JUN-C10-01 (MIMOSA11)",
+      "portTypes": [
+        "sfp"
+      ],
+      "type": "antenna",
+      "x": 135.76190476190482,
+      "y": 142.71428571428572,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 7,
+      "label": "TESTIGO ENERGIA",
+      "portTypes": [
+        "sfp"
+      ],
+      "type": "antenna",
+      "x": 214.09523809523813,
+      "y": 368.2857142857143,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10743&filter_set=1"
+    },
+    {
+      "id": 8,
+      "label": "RO_INTERNET-JUN",
+      "portTypes": [
+        "sfp+",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 776.1904761904763,
+      "y": 405.5238095238095,
+      "portLabels": {},
+      "cw": 262,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10519&filter_set=1"
+    },
+    {
+      "id": 10,
+      "label": "SW_NAP-JUNIN",
+      "portTypes": [
+        "eth",
+        "sfp+"
+      ],
+      "type": "switch",
+      "x": 777.7142857142857,
+      "y": 534.9047619047619,
+      "portLabels": {},
+      "cw": 246.09523809523807,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10594&filter_set=1"
+    },
+    {
+      "id": 11,
+      "label": "RO_IXP-BUENOS-AIRES",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 1053.1904761904761,
+      "y": 533.7619047619046,
+      "portLabels": {},
+      "cw": 296,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 12,
+      "label": "SW_JUN-01 (EDGEPOINT 6)",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 1028,
+      "y": 244,
+      "portLabels": {},
+      "cw": 329,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=13670&filter_set=1"
+    },
+    {
+      "id": 13,
+      "label": "PaP_JUN-BAP-206210",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 787,
+      "y": 112,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11893&filter_set=1"
+    },
+    {
+      "id": 14,
+      "label": "PaP_BAP-JUN-206210",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 786,
+      "y": -13,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11892&filter_set=1"
+    },
+    {
+      "id": 15,
+      "label": "PaP_JUN-SFL",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1211.8095238095239,
+      "y": 113.23809523809526,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 16,
+      "label": "PaP_SFL-JUN",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1213,
+      "y": -14,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 17,
+      "label": "PaP_JUN-MAS-205079",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1000.6190476190475,
+      "y": 113.09523809523809,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11620&filter_set=1"
+    },
+    {
+      "id": 18,
+      "label": "PaP_MAS-JUN-205079",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 996,
+      "y": -18,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11621&filter_set=1"
+    },
+    {
+      "id": 19,
+      "label": "PAP_JUN-LAP-3617",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1399.8095238095236,
+      "y": 114.04761904761905,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10783&filter_set=1"
+    },
+    {
+      "id": 20,
+      "label": "PAP_LAP-JUN-3617",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1410.3333333333333,
+      "y": -13.714285714285712,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10946&filter_set=1"
+    },
+    {
+      "id": 21,
+      "label": "RO_BAPRO-206210-JUNIN",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 595,
+      "y": -165,
+      "portLabels": {},
+      "cw": 312,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 22,
+      "label": "RO_MASTELLONE-205079-JUNIN",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 917,
+      "y": -164,
+      "portLabels": {},
+      "cw": 312,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 23,
+      "label": "RO_SFL-JUNIN",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 1252,
+      "y": -165,
+      "portLabels": {},
+      "cw": 245,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 24,
+      "label": "GROBOCOPATEL-LAPLACETTE-3617",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 1509.3333333333333,
+      "y": -165.76190476190476,
+      "portLabels": {},
+      "cw": 245,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    }
+  ],
+  "connections": [
+    {
+      "id": 1774549579068,
+      "from": {
+        "devId": 4,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 311,
+      "wireless": false
+    },
+    {
+      "id": 1774549580512,
+      "from": {
+        "devId": 5,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 2
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 225,
+      "wireless": false
+    },
+    {
+      "id": 1774550337344,
+      "from": {
+        "devId": 7,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 11
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 382,
+      "wireless": false
+    },
+    {
+      "id": 1774550600258,
+      "from": {
+        "devId": 8,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 12
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 457,
+      "wireless": false
+    },
+    {
+      "id": 1774551524454,
+      "from": {
+        "devId": 10,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 8,
+        "pIdx": 0
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 538,
+      "wireless": false
+    },
+    {
+      "id": 1774551571009,
+      "from": {
+        "devId": 11,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 10,
+        "pIdx": 0
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552074928,
+      "from": {
+        "devId": 12,
+        "pIdx": 5
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 3
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552465981,
+      "from": {
+        "devId": 13,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 0
+      },
+      "color": "#15803d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 233,
+      "wireless": false
+    },
+    {
+      "id": 1774552491890,
+      "from": {
+        "devId": 14,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 1
+      },
+      "color": "#a21caf",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552530480,
+      "from": {
+        "devId": 15,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 2
+      },
+      "color": "#a16207",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 221,
+      "wireless": false
+    },
+    {
+      "id": 1774552564667,
+      "from": {
+        "devId": 16,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 15,
+        "pIdx": 1
+      },
+      "color": "#c2410c",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552595606,
+      "from": {
+        "devId": 17,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 1
+      },
+      "color": "#4f46e5",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 219,
+      "wireless": false
+    },
+    {
+      "id": 1774552632683,
+      "from": {
+        "devId": 18,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 17,
+        "pIdx": 1
+      },
+      "color": "#e11d48",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552683625,
+      "from": {
+        "devId": 19,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 3
+      },
+      "color": "#65a30d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 332,
+      "wireless": false
+    },
+    {
+      "id": 1774552714025,
+      "from": {
+        "devId": 20,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 19,
+        "pIdx": 1
+      },
+      "color": "#0284c7",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552798289,
+      "from": {
+        "devId": 21,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 14,
+        "pIdx": 1
+      },
+      "color": "#6d28d9",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552811414,
+      "from": {
+        "devId": 22,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 18,
+        "pIdx": 1
+      },
+      "color": "#be123c",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552870037,
+      "from": {
+        "devId": 16,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 23,
+        "pIdx": 0
+      },
+      "color": "#0e7490",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774552901641,
+      "from": {
+        "devId": 24,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 20,
+        "pIdx": 1
+      },
+      "color": "#86198f",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 52.28571428571429,
+      "wireless": false
+    }
+  ],
+  "nextId": 25,
+  "colorIdx": 22,
+  "zoom": 0.8400000000000001,
+  "panX": 114,
+  "panY": 143,
+  "metaPos": {
+    "x": 138.42857142857144,
+    "y": -165.38095238095235
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

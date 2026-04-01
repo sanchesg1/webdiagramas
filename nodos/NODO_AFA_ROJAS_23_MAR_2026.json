@@ -1,0 +1,868 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO AFA ROJAS",
+    "editor": "GINES SANCHES",
+    "fecha": "23 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "RO_AFA-02",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 340,
+      "y": 860,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 2,
+      "label": "RO_AFA-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "router",
+      "x": 100,
+      "y": 1200,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 5,
+      "label": "SW_AFA-02",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 1600,
+      "y": 760,
+      "portLabels": {},
+      "cw": 216,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 6,
+      "label": "SW_AFA-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 1020,
+      "y": 900,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 7,
+      "label": "PaP_AFA-AFA-206924",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1560,
+      "y": 560,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 8,
+      "label": "AP21-A1",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 820,
+      "y": 700,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 9,
+      "label": "AP21-A2",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 820,
+      "y": 520,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 10,
+      "label": "AP21-A3",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1080,
+      "y": 700,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 11,
+      "label": "AP21-AC-B",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1080,
+      "y": 520,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 12,
+      "label": "AP21-AC-B2",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1340,
+      "y": 700,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 13,
+      "label": "AP21-C",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 700,
+      "y": 1080,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 14,
+      "label": "AP21-C1",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 940,
+      "y": 1080,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 15,
+      "label": "AP21-D",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1200,
+      "y": 1080,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 16,
+      "label": "AP21-D2",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 940,
+      "y": 1260,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 17,
+      "label": "AP21-D3",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1460,
+      "y": 1080,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 18,
+      "label": "AP21-E",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1200,
+      "y": 1260,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 19,
+      "label": "PaP_AFA-GEA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 700,
+      "y": 1260,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 21,
+      "label": "PS_AFA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "ups",
+      "x": 440,
+      "y": 1100,
+      "portLabels": {},
+      "cw": 220,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 22,
+      "label": "PAP_AFA-CAM-01",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 300,
+      "y": 1560,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 23,
+      "label": "PAP_AFA-CAM-02",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -40,
+      "y": 1380,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 25,
+      "label": "RO_AFA-1000",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 280,
+      "y": 1380,
+      "portLabels": {},
+      "cw": 240,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    }
+  ],
+  "connections": [
+    {
+      "id": 1774294665066,
+      "from": {
+        "devId": 6,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 5,
+        "pIdx": 5
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1243,
+      "routeArm1": 73,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 861.4782608695652,
+      "wireless": false
+    },
+    {
+      "id": 1774294958721,
+      "from": {
+        "devId": 7,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 5,
+        "pIdx": 0
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 274,
+      "wireless": false
+    },
+    {
+      "id": 1774295124780,
+      "from": {
+        "devId": 6,
+        "pIdx": 16
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 10
+      },
+      "color": "#7c3aed",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1050.782608695652,
+      "wireless": false
+    },
+    {
+      "id": 1774295498303,
+      "from": {
+        "devId": 8,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 4
+      },
+      "color": "#ea580c",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 856,
+      "wireless": false
+    },
+    {
+      "id": 1774295510438,
+      "from": {
+        "devId": 9,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 5
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1020,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774295512943,
+      "from": {
+        "devId": 10,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 6
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 836,
+      "wireless": false
+    },
+    {
+      "id": 1774295515845,
+      "from": {
+        "devId": 11,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 7
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1298,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774295529525,
+      "from": {
+        "devId": 12,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 8
+      },
+      "color": "#15803d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774295531070,
+      "from": {
+        "devId": 13,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 9
+      },
+      "color": "#a21caf",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 921.5652173913043,
+      "routeArm1": 65.9565217391305,
+      "routeArm2": 69.21739130434776,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774295534949,
+      "from": {
+        "devId": 14,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 10
+      },
+      "color": "#0d9488",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1185.913043478261,
+      "routeArm1": 67.60869565217399,
+      "routeArm2": 67.60869565217399,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774295537971,
+      "from": {
+        "devId": 15,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 11
+      },
+      "color": "#a16207",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": 225.78260869565224,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1200.3043478260868,
+      "wireless": false
+    },
+    {
+      "id": 1774295540656,
+      "from": {
+        "devId": 16,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 12
+      },
+      "color": "#c2410c",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1167,
+      "routeArm1": 57,
+      "routeArm2": 248,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1385,
+      "wireless": false
+    },
+    {
+      "id": 1774295544720,
+      "from": {
+        "devId": 19,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 15
+      },
+      "color": "#4f46e5",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 899.9565217391304,
+      "routeArm1": 51.91304347826099,
+      "routeArm2": 39.95652173913027,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774295554306,
+      "from": {
+        "devId": 18,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 14
+      },
+      "color": "#e11d48",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1410,
+      "routeArm1": 54,
+      "routeArm2": 79,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1051,
+      "wireless": false
+    },
+    {
+      "id": 1774295577069,
+      "from": {
+        "devId": 17,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 13
+      },
+      "color": "#65a30d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1679.2608695652173,
+      "routeArm1": 65,
+      "routeArm2": 70.43478260869551,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774296031885,
+      "from": {
+        "devId": 22,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 10
+      },
+      "color": "#0284c7",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": 60.238095238095184,
+      "routeArm2": 49.523809523809405,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1340.7391304347827,
+      "wireless": false
+    },
+    {
+      "id": 1774296057461,
+      "from": {
+        "devId": 23,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 7
+      },
+      "color": "#6d28d9",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 150.46547314578015,
+      "routeArm1": 45.47826086956525,
+      "routeArm2": 68.30434782608677,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1520.9565217391305,
+      "wireless": false
+    },
+    {
+      "id": 1774296084297,
+      "from": {
+        "devId": 21,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 4
+      },
+      "color": "#be123c",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 377.82608695652175,
+      "routeArm1": 88.9565217391305,
+      "routeArm2": 84.60869565217376,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774296100997,
+      "from": {
+        "devId": 1,
+        "pIdx": 3
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 3
+      },
+      "color": "#0e7490",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 836.1304347826087,
+      "wireless": false
+    },
+    {
+      "id": 1774296181129,
+      "from": {
+        "devId": 6,
+        "pIdx": 17
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 2
+      },
+      "color": "#86198f",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1026,
+      "wireless": false
+    },
+    {
+      "id": 1774296303206,
+      "from": {
+        "devId": 2,
+        "pIdx": 8
+      },
+      "to": {
+        "devId": 25,
+        "pIdx": 0
+      },
+      "color": "#4d7c0f",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 367.42857142857144,
+      "routeArm1": 239.04761904761926,
+      "routeArm2": 20,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1560.047619047619,
+      "wireless": false
+    }
+  ],
+  "nextId": 26,
+  "colorIdx": 23,
+  "zoom": 0.6000000000000002,
+  "panX": 487,
+  "panY": 42,
+  "metaPos": {
+    "x": 166.01449275362347,
+    "y": 572.927536231884
+  },
+  "metaSize": {
+    "w": 402.3188405797097,
+    "h": 130.40579710144914
+  }
+}

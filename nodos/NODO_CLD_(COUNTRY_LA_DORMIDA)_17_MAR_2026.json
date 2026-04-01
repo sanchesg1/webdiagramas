@@ -1,0 +1,118 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO CLD (COUNTRY LA DORMIDA)",
+    "editor": "LIHUÉ CARABALLO",
+    "fecha": "17 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "PaP_CLD-ACA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 787,
+      "y": 111,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10564&filter_set=1"
+    },
+    {
+      "id": 3,
+      "label": "PS_CLD",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "ups",
+      "x": 774,
+      "y": 326,
+      "portLabels": {},
+      "cw": 210,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=16953&filter_set=1"
+    },
+    {
+      "id": 4,
+      "label": "AP_P40-A",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 791,
+      "y": 573,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10583&filter_set=1"
+    }
+  ],
+  "connections": [
+    {
+      "id": 1773801880350,
+      "from": {
+        "devId": 3,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    },
+    {
+      "id": 1773801938682,
+      "from": {
+        "devId": 4,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 3,
+        "pIdx": 1
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1067,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    }
+  ],
+  "nextId": 5,
+  "colorIdx": 2,
+  "zoom": 1,
+  "panX": 94,
+  "panY": 36,
+  "metaPos": {
+    "x": 342,
+    "y": 78
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

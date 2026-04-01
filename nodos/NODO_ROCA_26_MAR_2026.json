@@ -1,0 +1,81 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO ROCA",
+    "editor": "GINO ROCCHI",
+    "fecha": "26 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "NODO ROC",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 594,
+      "y": 234,
+      "portLabels": {},
+      "cw": 210,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 2,
+      "label": "PaP_ROC-EDA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 349,
+      "y": 234,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    }
+  ],
+  "connections": [
+    {
+      "id": 1774547541339,
+      "from": {
+        "devId": 2,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    }
+  ],
+  "nextId": 3,
+  "colorIdx": 1,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "metaPos": {
+    "x": 16,
+    "y": 16
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

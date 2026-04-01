@@ -1,0 +1,280 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO LALLI",
+    "editor": "LIHUE CARABALLO",
+    "fecha": "19 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "SW_LAL-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth"
+      ],
+      "type": "switch",
+      "x": 385,
+      "y": 400,
+      "portLabels": {},
+      "cw": 295,
+      "ch": 127,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11168&filter_set=1"
+    },
+    {
+      "id": 2,
+      "label": "AP13A",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 291,
+      "y": 61,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10876&filter_set=1"
+    },
+    {
+      "id": 3,
+      "label": "AP13-C",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 487,
+      "y": 60,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10875&filter_set=1"
+    },
+    {
+      "id": 4,
+      "label": "AP08-G",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 135,
+      "y": 410,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10873&filter_set=1"
+    },
+    {
+      "id": 5,
+      "label": "PAP_LAL-EDI",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 98,
+      "y": 134,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10641&filter_set=1"
+    },
+    {
+      "id": 6,
+      "label": "SW_LAL-02",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 822,
+      "y": 402,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10642&filter_set=1"
+    },
+    {
+      "id": 7,
+      "label": "ENERGIA-LALLI",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 996,
+      "y": 167,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10768&filter_set=1"
+    }
+  ],
+  "connections": [
+    {
+      "id": 1773900812474,
+      "from": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 5,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    },
+    {
+      "id": 1773900829314,
+      "from": {
+        "devId": 1,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 0
+      },
+      "color": "#7c3aed",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    },
+    {
+      "id": 1773900831595,
+      "from": {
+        "devId": 1,
+        "pIdx": 2
+      },
+      "to": {
+        "devId": 3,
+        "pIdx": 0
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    },
+    {
+      "id": 1773900844963,
+      "from": {
+        "devId": 1,
+        "pIdx": 4
+      },
+      "to": {
+        "devId": 4,
+        "pIdx": 0
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 585
+    },
+    {
+      "id": 1773901026095,
+      "from": {
+        "devId": 1,
+        "pIdx": 5
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 10
+      },
+      "color": "#ea580c",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 734
+    },
+    {
+      "id": 1773901178241,
+      "from": {
+        "devId": 6,
+        "pIdx": 5
+      },
+      "to": {
+        "devId": 7,
+        "pIdx": 0
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    }
+  ],
+  "nextId": 8,
+  "colorIdx": 7,
+  "zoom": 1,
+  "panX": 276,
+  "panY": 33,
+  "metaPos": {
+    "x": 649,
+    "y": 269
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

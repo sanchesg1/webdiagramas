@@ -1,0 +1,2173 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO CAMPO ROJAS",
+    "editor": "GINES SANCHES",
+    "fecha": "12 MAR 2026"
+  },
+  "devices": [
+    {
+      "id": 2,
+      "label": "RO_CAMPO-MPLS",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp+",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 240,
+      "y": 220,
+      "portLabels": {},
+      "cw": 320,
+      "ch": 118,
+      "urlBackup": "https://drive.google.com/file/d/1F_9WB9n1MLQDL374i4qXiwrDs8iY3Gp1/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10543&filter_set=1",
+      "ip": "10.255.1.3"
+    },
+    {
+      "id": 3,
+      "label": "RO_CENTRAL",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp+",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 640,
+      "y": 200,
+      "portLabels": {},
+      "cw": 300,
+      "ch": 120,
+      "urlBackup": "https://drive.google.com/file/d/1nYSkidgQYjuK3jUxWsUtqVdCsLTZygFE/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10542&filter_set=1",
+      "ip": "10.255.1.1"
+    },
+    {
+      "id": 5,
+      "label": "RO_SERVICIOS-02",
+      "portTypes": [
+        "eth",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp+",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 480,
+      "y": 460,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1iehjsl3MZtrdlfDMkokArE4L8QovZULG/view?usp=sharing",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10840&filter_set=1",
+      "ip": "10.60.55.1"
+    },
+    {
+      "id": 6,
+      "label": "CHR_SERVICIOS-03",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "router",
+      "x": -80,
+      "y": -600,
+      "portLabels": {},
+      "cw": 340,
+      "ch": 120,
+      "urlBackup": "https://drive.google.com/file/d/1IKuckTqvetSsGs50-m2_zbWENCXebGL3/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=12383&filter_set=1",
+      "ip": "10.70.50.1"
+    },
+    {
+      "id": 8,
+      "label": "RO_SERVICIOS-04",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 1820,
+      "y": 580,
+      "portLabels": {},
+      "cw": 380,
+      "ch": 140,
+      "urlBackup": "https://drive.google.com/file/d/1V12hSC-NeBXYrK3KlB8t2beQrtjje8dh/view?usp=sharing",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=18335&filter_set=1",
+      "ip": "10.250.100.238"
+    },
+    {
+      "id": 9,
+      "label": "SW_R6-CAMPO-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 840,
+      "y": -500,
+      "portLabels": {},
+      "cw": 340,
+      "ch": 118,
+      "urlBackup": "https://drive.google.com/file/d/1RHpl3fHnMhNYkwFQSKOw3N3DyF-SLn0k/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10841&filter_set=1",
+      "ip": "172.16.105.215"
+    },
+    {
+      "id": 10,
+      "label": "SW_R6-CAMPO-02",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 1380,
+      "y": -480,
+      "portLabels": {},
+      "cw": 344,
+      "ch": 118,
+      "urlBackup": "https://drive.google.com/file/d/11mLM5I7wmjKQ4CtiovhjpirzPZ-9VdVF/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10842&filter_set=1",
+      "ip": "172.16.105.216"
+    },
+    {
+      "id": 12,
+      "label": "SW_CAMPO-03",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": -380,
+      "y": 0,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1n0HBlCnEKAjok3jhfHY4gPfRIGcmCgZP/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11371&filter_set=1",
+      "ip": "10.250.100.226"
+    },
+    {
+      "id": 13,
+      "label": "SW_CAMPO-CORE",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp+",
+        "sfp+",
+        "sfp+",
+        "sfp+",
+        "combo",
+        "combo",
+        "combo",
+        "combo"
+      ],
+      "type": "switch",
+      "x": 1300,
+      "y": -20,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1Hiy_53EqQqjJpPcX21XX3eEvbf5ztBS_/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10593&filter_set=1",
+      "ip": "172.16.100.212"
+    },
+    {
+      "id": 17,
+      "label": "PAP_CAM-AFA-01",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1460,
+      "y": -240,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "https://drive.google.com/file/d/1qjuPDxpIegstlkQARR177gU_zEIU4xFi/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11115&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 18,
+      "label": "PAP_CAM-CAR-01",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 560,
+      "y": -240,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "https://drive.google.com/file/d/1D2VmgrKAD0OUY2zX5XKdWGilZ3U7a81j/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10847&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 19,
+      "label": "PAP_CAM-CAR-02",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 780,
+      "y": -240,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "https://drive.google.com/file/d/1NNFSZV-7ZPMIszALdB0ObZaI9cWlJb2k/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10982&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 20,
+      "label": "PAP_CAM-EDI-01",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1000,
+      "y": -240,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "https://drive.google.com/file/d/16dF6t4JNzgXUF2ZBfPH6epmrRrgVrXMR/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10846&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 21,
+      "label": "PAP_CAM-EDI-02",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1220,
+      "y": -240,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "https://drive.google.com/file/d/1oAc3o68yvC5ghSH4hXXidKfFSiPBqQCm/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11187&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 23,
+      "label": "PAP_CAM-IND-01",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1700,
+      "y": -240,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "https://drive.google.com/file/d/1uqHXYs5X_g43It93svJ3McRIU-Jl23_V/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10843&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 24,
+      "label": "RO_SERVICIOS-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp",
+        "sfp",
+        "sfp",
+        "sfp"
+      ],
+      "type": "router",
+      "x": 960,
+      "y": 260,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1V12hSC-NeBXYrK3KlB8t2beQrtjje8dh/view?usp=sharing",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10544&filter_set=1",
+      "ip": "10.50.50.1"
+    },
+    {
+      "id": 26,
+      "label": "RO_INTERNET-ROJ",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp+",
+        "sfp+"
+      ],
+      "type": "router",
+      "x": 1440,
+      "y": 580,
+      "portLabels": {},
+      "cw": 360,
+      "ch": 120,
+      "urlBackup": "https://drive.google.com/file/d/1if7b0j6vraseHF4hiouJ69dnaUotwFxt/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10732&filter_set=1",
+      "ip": "10.1.1.1"
+    },
+    {
+      "id": 27,
+      "label": "NNI-CIRION",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 520,
+      "y": 680,
+      "portLabels": {},
+      "cw": 260,
+      "ch": 120,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 28,
+      "label": "CABASE",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 320,
+      "y": -600,
+      "portLabels": {},
+      "cw": 220,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 29,
+      "label": "LUMEN",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": -360,
+      "y": -600,
+      "portLabels": {},
+      "cw": 220,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 30,
+      "label": "L2L-CLARO",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "router",
+      "x": 1520,
+      "y": 260,
+      "portLabels": {},
+      "cw": 280,
+      "ch": 120,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 32,
+      "label": "PBX",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -820,
+      "y": -200,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 35,
+      "label": "STOR2 (100)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -560,
+      "y": -200,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 36,
+      "label": "NFS STOR2",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -560,
+      "y": -340,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 37,
+      "label": "JUNO (192)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 140,
+      "y": -200,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 38,
+      "label": "PVE 03 (100)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -100,
+      "y": -380,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 39,
+      "label": "STOR1 (100)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -100,
+      "y": -200,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 40,
+      "label": "JUNO (100)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 160,
+      "y": -380,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 41,
+      "label": "NFS PVE 03",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -1000,
+      "y": 220,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 42,
+      "label": "NFS JUNO",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -520,
+      "y": 220,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 43,
+      "label": "PVE 04 (192)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -760,
+      "y": 220,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 44,
+      "label": "JUNO-Servicios",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -1000,
+      "y": 420,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 45,
+      "label": "NFS STOR1",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -740,
+      "y": 420,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 46,
+      "label": "PVE 03 (192)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -500,
+      "y": 420,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 47,
+      "label": "NFS PVE 04",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -1000,
+      "y": 580,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 49,
+      "label": "PVE 04(100)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -720,
+      "y": 580,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 50,
+      "label": "Forti60E",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -820,
+      "y": -340,
+      "portLabels": {},
+      "cw": 180,
+      "ch": 100,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 52,
+      "label": "Fibra hacia POP",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 260,
+      "y": 540,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 53,
+      "label": "PaP_CAM-MANEXA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1140,
+      "y": -680,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1pnyzCGYCyFVOkE-YYklpLaxh7w0l3LeU/view?usp=drive_link",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 54,
+      "label": "PaP_CAM-MAZZONI",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1360,
+      "y": -680,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1DLTJaR6JR5Ip8M3kMswmMALAXCOKJQwO/view?usp=drive_link",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 55,
+      "label": "PmP_CAM-01",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 540,
+      "y": -680,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10849&filter_set=1",
+      "urlMonitoreo": "https://drive.google.com/file/d/1t_IwJ_DYNnwJV0nSZHt4ZeAMFpiEYfLl/view?usp=sharing",
+      "ip": ""
+    },
+    {
+      "id": 56,
+      "label": "AP12-A",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 740,
+      "y": -680,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "https://drive.google.com/file/d/1pYZcqQMv3VSdybl7qCGAi6PRQ_tN_Eh7/view",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=19655&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 57,
+      "label": "TESTIGO-ENERGIA_CAMPO-CONTAINER",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -1040,
+      "y": 800,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=15798&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 59,
+      "label": "TESTIGO-GENERADOR_CAMPO-CONTAINER(BACKUP MANUAL)",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -1000,
+      "y": 20,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "",
+      "ip": ""
+    },
+    {
+      "id": 62,
+      "label": "SW_CAMPO-04",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": -440,
+      "y": 640,
+      "portLabels": {},
+      "cw": 340,
+      "ch": 118,
+      "urlBackup": "https://drive.google.com/file/d/1W9UmEA5eQuKSk5wTbxI7ljtRGtjW92Sr/view?usp=drive_link",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=15800&filter_set=1",
+      "ip": "172.16.100.140"
+    },
+    {
+      "id": 63,
+      "label": "TESTIGO-GENERADOR",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": -700,
+      "y": 800,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=15799&filter_set=1",
+      "ip": ""
+    },
+    {
+      "id": 65,
+      "label": "UPS_CAMPO",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "ups",
+      "x": -380,
+      "y": 800,
+      "portLabels": {},
+      "cw": 260,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11025&filter_set=1",
+      "ip": ""
+    }
+  ],
+  "connections": [
+    {
+      "id": 1773407359596,
+      "from": {
+        "devId": 24,
+        "pIdx": 2
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 2
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 142.23529411764713,
+      "trafficDx": -346,
+      "trafficDy": 42
+    },
+    {
+      "id": 1773407407821,
+      "from": {
+        "devId": 2,
+        "pIdx": 4
+      },
+      "to": {
+        "devId": 5,
+        "pIdx": 2
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 163.68730650154797,
+      "trafficDx": 59,
+      "trafficDy": 133
+    },
+    {
+      "id": 1773407595680,
+      "from": {
+        "devId": 13,
+        "pIdx": 31
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 9
+      },
+      "color": "#7c2d12",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 962.6842105263157,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 405.984520123839,
+      "trafficDx": -16.304347826086996,
+      "trafficDy": -2.826086956521749
+    },
+    {
+      "id": 1773407832263,
+      "from": {
+        "devId": 24,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 26,
+        "pIdx": 5
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1404.9629629629628,
+      "routeArm1": 98.23809523809524,
+      "routeArm2": 58.95238095238096,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 149.14285714285717,
+      "trafficDx": 125.92592592592587,
+      "trafficDy": 257.03703703703707
+    },
+    {
+      "id": 1773407862008,
+      "from": {
+        "devId": 13,
+        "pIdx": 32
+      },
+      "to": {
+        "devId": 24,
+        "pIdx": 0
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": 95.86956521739131,
+      "routeMode": "L",
+      "flipArm1": true,
+      "flipArm2": false,
+      "routeLBendY": 199.59752321981426,
+      "trafficDx": 493.1409295352323,
+      "trafficDy": -69.99250374812593
+    },
+    {
+      "id": 1773407906317,
+      "from": {
+        "devId": 5,
+        "pIdx": 13
+      },
+      "to": {
+        "devId": 26,
+        "pIdx": 4
+      },
+      "color": "#14532d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 628.8235294117648,
+      "trafficDx": 0,
+      "trafficDy": 20
+    },
+    {
+      "id": 1773408005235,
+      "from": {
+        "devId": 5,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 34
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 438.8978328173375,
+      "trafficDx": -651.0869565217391,
+      "trafficDy": -0.6521739130434412
+    },
+    {
+      "id": 1773408076657,
+      "from": {
+        "devId": 3,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 33
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 155.57894736842107,
+      "trafficDx": 656.5217391304348,
+      "trafficDy": -19.13043478260869
+    },
+    {
+      "id": 1773408107467,
+      "from": {
+        "devId": 3,
+        "pIdx": 4
+      },
+      "to": {
+        "devId": 26,
+        "pIdx": 7
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1367.2608695652175,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": 254.3478260869565,
+      "trafficDy": 273.2608695652174
+    },
+    {
+      "id": 1773408316867,
+      "from": {
+        "devId": 2,
+        "pIdx": 7
+      },
+      "to": {
+        "devId": 3,
+        "pIdx": 7
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 371.4736842105263,
+      "trafficDx": 90,
+      "trafficDy": 3
+    },
+    {
+      "id": 1773408321173,
+      "from": {
+        "devId": 3,
+        "pIdx": 3
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 3
+      },
+      "color": "#7c2d12",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 30.78947368421055,
+      "trafficDx": 38,
+      "trafficDy": 2
+    },
+    {
+      "id": 1773408406852,
+      "from": {
+        "devId": 29,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 0
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -655.4736842105262,
+      "trafficDx": 4.347826086956516,
+      "trafficDy": 3.695652173913004
+    },
+    {
+      "id": 1773408412140,
+      "from": {
+        "devId": 6,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 28,
+        "pIdx": 0
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -427.8947368421052,
+      "trafficDx": 6.52173913043481,
+      "trafficDy": -2.826086956521749
+    },
+    {
+      "id": 1773408449836,
+      "from": {
+        "devId": 8,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 35
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1826.0000000000002,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 495.18266253869956,
+      "trafficDx": -112.03703703703718,
+      "trafficDy": 46.85185185185185
+    },
+    {
+      "id": 1773408587373,
+      "from": {
+        "devId": 13,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 18,
+        "pIdx": 0
+      },
+      "color": "#14532d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -43.65217391304348,
+      "trafficDx": -319.56521739130426,
+      "trafficDy": -54.99999999999999
+    },
+    {
+      "id": 1773408589750,
+      "from": {
+        "devId": 19,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 2
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -81.26086956521738,
+      "trafficDx": -217.4418604651163,
+      "trafficDy": -36.39534883720928
+    },
+    {
+      "id": 1773408594639,
+      "from": {
+        "devId": 13,
+        "pIdx": 3
+      },
+      "to": {
+        "devId": 20,
+        "pIdx": 0
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1243.9607635206787,
+      "routeArm1": 87.31969309462916,
+      "routeArm2": 95.55076574021555,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 57.8695652173913,
+      "trafficDx": -155.23255813953483,
+      "trafficDy": -80.58139534883718
+    },
+    {
+      "id": 1773408598718,
+      "from": {
+        "devId": 13,
+        "pIdx": 4
+      },
+      "to": {
+        "devId": 21,
+        "pIdx": 0
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -81.69565217391303,
+      "trafficDx": -38.953488372093034,
+      "trafficDy": -38.139534883720906
+    },
+    {
+      "id": 1773408602791,
+      "from": {
+        "devId": 13,
+        "pIdx": 5
+      },
+      "to": {
+        "devId": 17,
+        "pIdx": 0
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -38.21739130434783,
+      "trafficDx": 50.58139534883708,
+      "trafficDy": -56.7441860465116
+    },
+    {
+      "id": 1773408791244,
+      "from": {
+        "devId": 23,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 8
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -54.1904761904762,
+      "trafficDx": 101.74418604651146,
+      "trafficDy": -56.7441860465116
+    },
+    {
+      "id": 1773409348053,
+      "from": {
+        "devId": 26,
+        "pIdx": 9
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 29
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": -348.14814814814804,
+      "trafficDy": 205.18518518518522
+    },
+    {
+      "id": 1773409364695,
+      "from": {
+        "devId": 30,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 30
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 176.55555555555557,
+      "trafficDx": -115.51724137931046,
+      "trafficDy": 45.86206896551724
+    },
+    {
+      "id": 1773412865062,
+      "from": {
+        "devId": 12,
+        "pIdx": 24
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 0
+      },
+      "color": "#14532d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": 36.23529411764707,
+      "routeArm2": 48.17099863201098,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": 0,
+      "trafficDy": 20
+    },
+    {
+      "id": 1773412913735,
+      "from": {
+        "devId": 50,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -219.1764705882353,
+      "trafficDx": -196.73913043478262,
+      "trafficDy": -6.0869565217391255
+    },
+    {
+      "id": 1773412922286,
+      "from": {
+        "devId": 32,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 1
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": -220.6521739130435,
+      "trafficDy": -32.17391304347826
+    },
+    {
+      "id": 1773412931826,
+      "from": {
+        "devId": 35,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 4
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -63.882352941176464,
+      "trafficDx": -156.52173913043475,
+      "trafficDy": -8.260869565217384
+    },
+    {
+      "id": 1773412939409,
+      "from": {
+        "devId": 36,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 5
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -207.41176470588232,
+      "trafficDx": 13.04347826086962,
+      "trafficDy": 3.6956521739130324
+    },
+    {
+      "id": 1773412946565,
+      "from": {
+        "devId": 37,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 8
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -55.42424242424245,
+      "trafficDx": 95.65217391304347,
+      "trafficDy": -26.73913043478261
+    },
+    {
+      "id": 1773412952301,
+      "from": {
+        "devId": 38,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 9
+      },
+      "color": "#7c2d12",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": -144.78787878787873,
+      "routeArm1": 68.03030303030306,
+      "routeArm2": 130.15151515151516,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": 135.8695652173913,
+      "trafficDy": -98.47826086956519
+    },
+    {
+      "id": 1773412980704,
+      "from": {
+        "devId": 39,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 11
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -15.434782608695656,
+      "trafficDx": -84.78260869565217,
+      "trafficDy": 0.43478260869565233
+    },
+    {
+      "id": 1773412993581,
+      "from": {
+        "devId": 40,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 12
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 337.4242424242425,
+      "routeArm1": 79.27272727272728,
+      "routeArm2": 96.69696969696973,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -30.121212121212153,
+      "trafficDx": -90.21739130434781,
+      "trafficDy": -121.30434782608697
+    },
+    {
+      "id": 1773413402141,
+      "from": {
+        "devId": 12,
+        "pIdx": 13
+      },
+      "to": {
+        "devId": 41,
+        "pIdx": 0
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 165.42857142857144,
+      "trafficDx": -279.3478260869565,
+      "trafficDy": 34.13043478260869
+    },
+    {
+      "id": 1773413406656,
+      "from": {
+        "devId": 42,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 14
+      },
+      "color": "#14532d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": -66.30434782608694,
+      "trafficDy": 11.30434782608694
+    },
+    {
+      "id": 1773413416901,
+      "from": {
+        "devId": 43,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 15
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 151.42857142857144,
+      "trafficDx": -208.69565217391306,
+      "trafficDy": 46.086956521739125
+    },
+    {
+      "id": 1773413420891,
+      "from": {
+        "devId": 44,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 16
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 390.3333333333333,
+      "trafficDx": -353.2608695652174,
+      "trafficDy": 10.21739130434787
+    },
+    {
+      "id": 1773413425999,
+      "from": {
+        "devId": 45,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 17
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 370.90476190476187,
+      "trafficDx": 247.82608695652172,
+      "trafficDy": -219.13043478260872
+    },
+    {
+      "id": 1773413430851,
+      "from": {
+        "devId": 46,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 18
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 409.4285714285714,
+      "trafficDx": -104.3478260869565,
+      "trafficDy": -0.652173913043498
+    },
+    {
+      "id": 1773413440647,
+      "from": {
+        "devId": 12,
+        "pIdx": 20
+      },
+      "to": {
+        "devId": 47,
+        "pIdx": 0
+      },
+      "color": "#7c2d12",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 538.2857142857142,
+      "trafficDx": -441.30434782608694,
+      "trafficDy": 17.82608695652175
+    },
+    {
+      "id": 1773413463132,
+      "from": {
+        "devId": 49,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 25
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 566.0952380952381,
+      "trafficDx": -385.86956521739137,
+      "trafficDy": 3.695652173913004
+    },
+    {
+      "id": 1773413953465,
+      "from": {
+        "devId": 52,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 8
+      },
+      "color": "#9333ea",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 436.1594202898551,
+      "routeArm1": 73.39130434782606,
+      "routeArm2": 125.32571849668386,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 254.15789473684214,
+      "trafficDx": 0,
+      "trafficDy": 3.695652173913061
+    },
+    {
+      "id": 1773414495307,
+      "from": {
+        "devId": 10,
+        "pIdx": 5
+      },
+      "to": {
+        "devId": 13,
+        "pIdx": 6
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1672.7368421052631,
+      "routeArm1": 77.21052631578948,
+      "routeArm2": 166.6842105263158,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": -97.09302325581393,
+      "trafficDy": -123.02325581395345
+    },
+    {
+      "id": 1773414568846,
+      "from": {
+        "devId": 10,
+        "pIdx": 2
+      },
+      "to": {
+        "devId": 54,
+        "pIdx": 0
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -529.6666666666666,
+      "trafficDx": -61.956521739130494,
+      "trafficDy": -27.82608695652175
+    },
+    {
+      "id": 1773414581242,
+      "from": {
+        "devId": 53,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 10,
+        "pIdx": 1
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -499.9047619047619,
+      "trafficDx": -148.91304347826076,
+      "trafficDy": -50.6521739130435
+    },
+    {
+      "id": 1773414670808,
+      "from": {
+        "devId": 9,
+        "pIdx": 4
+      },
+      "to": {
+        "devId": 10,
+        "pIdx": 0
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1280.8235294117649,
+      "routeArm1": 115.41176470588243,
+      "routeArm2": 97.76470588235304,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -279.0588235294118,
+      "trafficDx": -206.52173913043475,
+      "trafficDy": 117.82608695652175
+    },
+    {
+      "id": 1773414697248,
+      "from": {
+        "devId": 55,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 9,
+        "pIdx": 1
+      },
+      "color": "#7c2d12",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "trafficDx": -181.52173913043475,
+      "trafficDy": -20.21739130434787
+    },
+    {
+      "id": 1773414710348,
+      "from": {
+        "devId": 9,
+        "pIdx": 3
+      },
+      "to": {
+        "devId": 56,
+        "pIdx": 0
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -318.7570332480819,
+      "trafficDx": -56.52173913043475,
+      "trafficDy": -244.13043478260863
+    },
+    {
+      "id": 1773415410091,
+      "from": {
+        "devId": 12,
+        "pIdx": 6
+      },
+      "to": {
+        "devId": 59,
+        "pIdx": 0
+      },
+      "color": "#14532d",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": -19.428571428571416,
+      "trafficDx": -360.8695652173913,
+      "trafficDy": 18.913043478260867
+    },
+    {
+      "id": 1773417101489,
+      "from": {
+        "devId": 62,
+        "pIdx": 2
+      },
+      "to": {
+        "devId": 57,
+        "pIdx": 0
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": 83.86956521739125,
+      "routeArm2": 70.36842105263167,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 548.3427109974425,
+      "trafficDx": -866.3043478260869,
+      "trafficDy": 138.47826086956513
+    },
+    {
+      "id": 1773417269878,
+      "from": {
+        "devId": 63,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 62,
+        "pIdx": 3
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": 101.61904761904759,
+      "routeArm2": 96.85714285714289,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 1010.9974937343359,
+      "trafficDx": -759.7826086956521,
+      "trafficDy": 131.95652173913038
+    },
+    {
+      "id": 1773418256730,
+      "from": {
+        "devId": 62,
+        "pIdx": 4
+      },
+      "to": {
+        "devId": 12,
+        "pIdx": 23
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 476.05263157894734,
+      "trafficDx": 157.60869565217388,
+      "trafficDy": -331.08695652173907
+    },
+    {
+      "id": 1773618933439,
+      "from": {
+        "devId": 5,
+        "pIdx": 12
+      },
+      "to": {
+        "devId": 27,
+        "pIdx": 0
+      },
+      "color": "#3f6212",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "trafficDx": 6,
+      "trafficDy": -10,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "direct",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null
+    },
+    {
+      "id": 1773626105170,
+      "from": {
+        "devId": 65,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 62,
+        "pIdx": 1
+      },
+      "color": "#0284c7",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "trafficDx": 0,
+      "trafficDy": 20,
+      "routeMidX": 71,
+      "routeArm1": 68,
+      "routeArm2": 112,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 841
+    }
+  ],
+  "nextId": 66,
+  "colorIdx": 66,
+  "zoom": 1,
+  "panX": 841,
+  "panY": -271,
+  "metaPos": {
+    "x": -947.333333333333,
+    "y": -607.3333333333331
+  },
+  "metaSize": {
+    "w": 490.6666666666665,
+    "h": 118.99999999999994
+  }
+}

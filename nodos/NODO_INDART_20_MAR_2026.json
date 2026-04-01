@@ -1,0 +1,200 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO INDART",
+    "editor": "GINO ROCCHI",
+    "fecha": "20 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 1,
+      "label": "PAP_IIN-IND",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 640,
+      "y": 40,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 2,
+      "label": "SW_IIN-01",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "sfp"
+      ],
+      "type": "switch",
+      "x": 880,
+      "y": 220,
+      "portLabels": {},
+      "cw": 349.52380952380946,
+      "ch": 118.80952471778505,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10883&filter_set=1"
+    },
+    {
+      "id": 4,
+      "label": "AP_23-B",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1120,
+      "y": 40,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 5,
+      "label": "AP_23-A",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 880,
+      "y": 40,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 6,
+      "label": "TESTIGO ENERGIA",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 640,
+      "y": 220,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    }
+  ],
+  "connections": [
+    {
+      "id": 1774037432459,
+      "from": {
+        "devId": 6,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 3
+      },
+      "color": "#0891b2",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 394.5238095238095,
+      "wireless": false
+    },
+    {
+      "id": 1774037440791,
+      "from": {
+        "devId": 5,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 1
+      },
+      "color": "#db2777",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": 51.71428571428572,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774037442584,
+      "from": {
+        "devId": 4,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 2
+      },
+      "color": "#4c1d95",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 1087.2857142857142,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1774037444398,
+      "from": {
+        "devId": 1,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 2,
+        "pIdx": 0
+      },
+      "color": "#16a34a",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 182.71428571428572,
+      "wireless": false
+    }
+  ],
+  "nextId": 7,
+  "colorIdx": 4,
+  "zoom": 1,
+  "panX": -123,
+  "panY": 159,
+  "metaPos": {
+    "x": 611.2380952380953,
+    "y": -84
+  },
+  "metaSize": {
+    "w": 300,
+    "h": 80
+  }
+}

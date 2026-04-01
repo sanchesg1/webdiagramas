@@ -1,0 +1,202 @@
+{
+  "version": 3,
+  "theme": "light",
+  "meta": {
+    "nodo": "NODO PARISI",
+    "editor": "LIHUÉ CARABALLO",
+    "fecha": "18 MAR 2026",
+    "linkLabel": "",
+    "linkUrl": ""
+  },
+  "devices": [
+    {
+      "id": 2,
+      "label": "PAP_PAR-OBL",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 360.7826086956522,
+      "y": -53.130434782608695,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10796&filter_set=1"
+    },
+    {
+      "id": 4,
+      "label": "ENERGIA_PARISI",
+      "portTypes": [
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 1199,
+      "y": 208,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11269&filter_set=1"
+    },
+    {
+      "id": 6,
+      "label": "RO_REGISTRO-CIVIL-205069-RAFAEL-OBLIGADO",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth",
+        "eth",
+        "eth"
+      ],
+      "type": "router",
+      "x": -9.47826086956519,
+      "y": 485.4347826086957,
+      "portLabels": {},
+      "cw": 551.8695652173913,
+      "ch": 118,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=11412&filter_set=1"
+    },
+    {
+      "id": 9,
+      "label": "WIFE_3077",
+      "portTypes": [
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 753.1739130434781,
+      "y": 413.60869565217394,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": ""
+    },
+    {
+      "id": 10,
+      "label": "AP22_D",
+      "portTypes": [
+        "eth",
+        "eth",
+        "eth"
+      ],
+      "type": "antenna",
+      "x": 730,
+      "y": 122,
+      "portLabels": {},
+      "cw": 0,
+      "ch": 0,
+      "urlBackup": "",
+      "urlMonitoreo": "https://zbx.linkup.ar/zabbix.php?action=charts.view&filter_hostids%5B0%5D=10794&filter_set=1"
+    }
+  ],
+  "connections": [
+    {
+      "id": 1773817957594,
+      "from": {
+        "devId": 2,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 10,
+        "pIdx": 0
+      },
+      "color": "#ca8a04",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1773817964247,
+      "from": {
+        "devId": 4,
+        "pIdx": 0
+      },
+      "to": {
+        "devId": 10,
+        "pIdx": 2
+      },
+      "color": "#7c2d12",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": null,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    },
+    {
+      "id": 1773817982082,
+      "from": {
+        "devId": 10,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 9,
+        "pIdx": 0
+      },
+      "color": "#dc2626",
+      "label": "",
+      "labelDx": 70.6521739130435,
+      "labelDy": 17.391304347826065,
+      "routeMidX": 767,
+      "routeArm1": null,
+      "routeArm2": 38,
+      "routeMode": "L",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": 291,
+      "wireless": true
+    },
+    {
+      "id": 1773818023434,
+      "from": {
+        "devId": 9,
+        "pIdx": 1
+      },
+      "to": {
+        "devId": 6,
+        "pIdx": 4
+      },
+      "color": "#2563eb",
+      "label": "",
+      "labelDx": 0,
+      "labelDy": 0,
+      "routeMidX": 865.9230769230769,
+      "routeArm1": null,
+      "routeArm2": null,
+      "routeMode": "auto",
+      "flipArm1": false,
+      "flipArm2": false,
+      "routeLBendY": null,
+      "wireless": false
+    }
+  ],
+  "nextId": 13,
+  "colorIdx": 9,
+  "zoom": 1.4000000000000004,
+  "panX": -168,
+  "panY": -386,
+  "metaPos": {
+    "x": -94,
+    "y": 151
+  },
+  "metaSize": {
+    "w": 327,
+    "h": 103
+  }
+}
