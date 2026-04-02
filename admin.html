@@ -791,6 +791,30 @@ fileLoad.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=
 }catch(err){alert('Error al leer: '+err.message);}};reader.readAsText(file);fileLoad.value='';};
 
 applyTheme();render();applyTx();updMeta();
+// Auto-load from URL param ?load=filename.json
+(async()=>{
+  const p=new URLSearchParams(window.location.search);
+  const loadFile=p.get('load');
+  if(!loadFile) return;
+  try{
+    const url='nodos/'+encodeURIComponent(loadFile);
+    console.log('Auto-loading:',url);
+    const r=await fetch(url);
+    if(!r.ok){console.error('Load failed:',r.status);alert('No se pudo cargar el diagrama (HTTP '+r.status+')');return;}
+    const s=await r.json();
+    if(!s.devices||!s.connections){alert('Archivo no válido');return;}
+    deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());undoStack.length=0;redoStack.length=0;updUndoBtns();
+    devices=(s.devices||[]).map(d=>{if(!d.portTypes){const n=d.ports||1;const pts=[];for(let i=0;i<n;i++)pts.push('eth');return{...d,portTypes:pts,cw:d.cw||0,ch:d.ch||0,urlBackup:d.urlBackup||'',urlMonitoreo:d.urlMonitoreo||''};}return{...d,cw:d.cw||0,ch:d.ch||0,urlBackup:d.urlBackup||'',urlMonitoreo:d.urlMonitoreo||''};});
+    connections=(s.connections||[]).map(c=>({...c,labelDx:c.labelDx||0,labelDy:c.labelDy||0,routeMidX:c.routeMidX!=null?c.routeMidX:null,routeArm1:c.routeArm1!=null?c.routeArm1:null,routeArm2:c.routeArm2!=null?c.routeArm2:null,routeMode:c.routeMode||'auto',flipArm1:!!c.flipArm1,flipArm2:!!c.flipArm2,routeLBendY:c.routeLBendY!=null?c.routeLBendY:null,wireless:!!c.wireless}));
+    nextId=s.nextId||devices.length+1;colorIdx=s.colorIdx||0;
+    if(s.zoom)zoom=s.zoom;if(s.panX!=null)panX=s.panX;if(s.panY!=null)panY=s.panY;
+    if(s.metaPos)metaPos={x:s.metaPos.x||16,y:s.metaPos.y||16};
+    if(s.metaSize)metaSize={w:s.metaSize.w||300,h:s.metaSize.h||80};
+    if(s.meta){metaNodo.value=s.meta.nodo||'';metaEditor.value=s.meta.editor||'';metaFecha.value=s.meta.fecha||todayStr();metaLinkLabel.value=s.meta.linkLabel||'';metaLinkUrl.value=s.meta.linkUrl||'';}
+    if(s.theme){currentTheme=s.theme;applyTheme();}applyTx();render();updMeta();
+    console.log('Loaded OK:',devices.length,'devices');
+  }catch(e){console.error('Auto-load error:',e);alert('Error al cargar: '+e.message);}
+})();
 </script>
 </body>
 </html>
