@@ -9,12 +9,23 @@
 body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#2a2b2e;color:#e8e8e8;-webkit-font-smoothing:antialiased}
 .container{max-width:960px;margin:0 auto;padding:52px 28px}
 .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px;padding-bottom:24px;border-bottom:1px solid #3a3b3e}
-.header-left{}
+.header-left{min-width:0}
 .header .logo{font-weight:600;font-size:24px;letter-spacing:-.3px;color:#f5f5f5}
 .header .sub{color:#8b8b8e;font-size:14px;margin-top:6px;font-weight:400;letter-spacing:.1px}
 .header-right{flex-shrink:0}
 .header-right img{height:32px;opacity:.7;filter:brightness(0) saturate(100%) invert(26%) sepia(60%) saturate(4500%) hue-rotate(258deg) brightness(85%) contrast(95%)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+@media(max-width:600px){
+  .container{padding:24px 16px}
+  .header{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:28px}
+  .header-right{position:absolute;top:24px;right:16px}
+  .header .logo{font-size:20px}
+  .header .sub{font-size:13px}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .card{padding:16px 18px}
+  .card .name{font-size:15px}
+  .admin-link{font-size:12px;padding:8px 16px}
+}
 .card{background:#333438;border:1px solid #3e3f43;border-radius:12px;padding:22px 24px;cursor:pointer;transition:all .2s ease;text-decoration:none;color:inherit;display:block}
 .card:hover{background:#3a3b40;border-color:#505156;box-shadow:0 4px 24px rgba(0,0,0,.25);transform:translateY(-1px)}
 .card .name{font-size:16px;font-weight:600;color:#f5f5f5;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
