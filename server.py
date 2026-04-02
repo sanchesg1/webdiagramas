@@ -23,8 +23,11 @@ if os.path.exists('.env'):
 HOST = '0.0.0.0'
 PORT = int(os.environ.get('PORT', 8080))
 SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-key-cambiar-en-produccion')
-DB_FILE = 'users.json'
-NODOS_DIR = 'nodos'
+DATA_DIR = os.environ.get('DATA_DIR', '.')  # En Railway: /app/data
+DB_FILE = os.path.join(DATA_DIR, 'users.json')
+NODOS_DIR = os.path.join(DATA_DIR, 'nodos')
+PENDING_DIR = os.path.join(DATA_DIR, 'pendientes')
+NOTIF_FILE = os.path.join(DATA_DIR, 'notifications.json')
 DEFAULT_ADMIN = os.environ.get('ADMIN_USER', 'admin')
 DEFAULT_PASS = os.environ.get('ADMIN_PASS', 'admin1234')
 # =========================================================
@@ -48,6 +51,29 @@ def save_users(users):
 
 def hash_pass(password):
     return hashlib.sha256(password.encode()).hexdigest()
+
+# Notifications
+def load_notifs():
+    if os.path.exists(NOTIF_FILE):
+        with open(NOTIF_FILE, 'r') as f:
+            return json.load(f)
+    return []
+
+def save_notifs(notifs):
+    with open(NOTIF_FILE, 'w') as f:
+        json.dump(notifs, f, indent=2)
+
+def add_notif(to_user, msg, details=None):
+    notifs = load_notifs()
+    notifs.append({
+        'to': to_user,
+        'msg': msg,
+        'details': details or {},
+        'timestamp': time.strftime('%Y-%m-%d %H:%M'),
+        'read': False,
+        'id': int(time.time() * 1000)
+    })
+    save_notifs(notifs)
 
 def init_db():
     if not os.path.exists(DB_FILE):
@@ -171,7 +197,6 @@ def api_users_password(username):
     return jsonify({'ok': True})
 
 # ==================== PÁGINAS PROTEGIDAS ====================
-PENDING_DIR = 'pendientes'
 
 @app.route('/')
 @login_required
@@ -282,6 +307,12 @@ def api_pending_approve(pid):
     filename = data.get('filename', 'diagrama.json')
     with open(os.path.join(NODOS_DIR, filename), 'w') as f:
         json.dump(data['diagram'], f, indent=2)
+    nodo_name = data.get('diagram', {}).get('meta', {}).get('nodo', filename)
+    add_notif(
+        to_user=data.get('user', ''),
+        msg=f'Tu diagrama "{nodo_name}" fue aprobado por {session["user"]}',
+        details={'approved_by': session['user'], 'filename': filename, 'nodo': nodo_name}
+    )
     os.remove(path)
     return jsonify({'ok': True, 'msg': f'{filename} aprobado y guardado'})
 
@@ -291,6 +322,16 @@ def api_pending_reject(pid):
     path = os.path.join(PENDING_DIR, pid)
     if not os.path.exists(path):
         return jsonify({'ok': False, 'error': 'No encontrado'}), 404
+    data = request.get_json(silent=True) or {}
+    reason = data.get('reason', '').strip()[:300]
+    with open(path) as f:
+        pending = json.load(f)
+    nodo_name = pending.get('diagram', {}).get('meta', {}).get('nodo', pending.get('filename', ''))
+    add_notif(
+        to_user=pending.get('user', ''),
+        msg=f'Tu diagrama "{nodo_name}" fue rechazado por {session["user"]}',
+        details={'reason': reason, 'rejected_by': session['user'], 'filename': pending.get('filename', ''), 'nodo': nodo_name}
+    )
     os.remove(path)
     return jsonify({'ok': True, 'msg': 'Rechazado'})
 
@@ -304,8 +345,101 @@ def api_pending_preview(pid):
         data = json.load(f)
     return jsonify(data.get('diagram', {}))
 
+@app.route('/api/pending/<pid>/diff', methods=['GET'])
+@admin_required
+def api_pending_diff(pid):
+    """Compare pending diagram vs current published version."""
+    path = os.path.join(PENDING_DIR, pid)
+    if not os.path.exists(path):
+        return jsonify({'error': 'No encontrado'}), 404
+    with open(path) as f:
+        pending = json.load(f)
+    filename = pending.get('filename', '')
+    new_diag = pending.get('diagram', {})
+    current_path = os.path.join(NODOS_DIR, filename)
+    if not os.path.exists(current_path):
+        return jsonify({'is_new': True, 'new': new_diag, 'current': None, 'changes': {'summary': 'Diagrama nuevo (no existe versión anterior)'}})
+    with open(current_path) as f:
+        old_diag = json.load(f)
+    # Build diff
+    old_devs = {d['id']: d for d in old_diag.get('devices', [])}
+    new_devs = {d['id']: d for d in new_diag.get('devices', [])}
+    old_conns = {c['id']: c for c in old_diag.get('connections', [])}
+    new_conns = {c['id']: c for c in new_diag.get('connections', [])}
+    added_devs = [new_devs[i]['label'] for i in new_devs if i not in old_devs]
+    removed_devs = [old_devs[i]['label'] for i in old_devs if i not in new_devs]
+    modified_devs = []
+    for i in new_devs:
+        if i in old_devs:
+            o, n = old_devs[i], new_devs[i]
+            changes = []
+            if o.get('label') != n.get('label'):
+                changes.append(f'renombrado: {o["label"]} → {n["label"]}')
+            if o.get('x') != n.get('x') or o.get('y') != n.get('y'):
+                changes.append('movido')
+            if o.get('portTypes') != n.get('portTypes'):
+                changes.append('puertos cambiados')
+            if o.get('urlBackup') != n.get('urlBackup'):
+                changes.append('backup URL cambiado')
+            if o.get('urlMonitoreo') != n.get('urlMonitoreo'):
+                changes.append('monitoreo URL cambiado')
+            if changes:
+                modified_devs.append({'label': n['label'], 'changes': changes})
+    added_conns = len([i for i in new_conns if i not in old_conns])
+    removed_conns = len([i for i in old_conns if i not in new_conns])
+    modified_conns = 0
+    for i in new_conns:
+        if i in old_conns:
+            if new_conns[i].get('label') != old_conns[i].get('label') or new_conns[i].get('wireless') != old_conns[i].get('wireless'):
+                modified_conns += 1
+    meta_changes = []
+    old_meta = old_diag.get('meta', {})
+    new_meta = new_diag.get('meta', {})
+    for k in ('nodo', 'editor', 'fecha', 'linkLabel', 'linkUrl'):
+        if old_meta.get(k) != new_meta.get(k):
+            meta_changes.append(f'{k}: "{old_meta.get(k, "")}" → "{new_meta.get(k, "")}"')
+    return jsonify({
+        'is_new': False,
+        'changes': {
+            'added_devices': added_devs,
+            'removed_devices': removed_devs,
+            'modified_devices': modified_devs,
+            'added_connections': added_conns,
+            'removed_connections': removed_conns,
+            'modified_connections': modified_conns,
+            'meta_changes': meta_changes,
+            'total_changes': len(added_devs) + len(removed_devs) + len(modified_devs) + added_conns + removed_conns + modified_conns + len(meta_changes)
+        }
+    })
+
+# ==================== NOTIFICACIONES ====================
+@app.route('/api/notifications', methods=['GET'])
+@login_required
+def api_notif_list():
+    notifs = load_notifs()
+    mine = [n for n in notifs if n.get('to') == session['user']]
+    mine.sort(key=lambda n: n.get('timestamp', ''), reverse=True)
+    return jsonify(mine[:50])
+
+@app.route('/api/notifications/read', methods=['POST'])
+@login_required
+def api_notif_read():
+    notifs = load_notifs()
+    for n in notifs:
+        if n.get('to') == session['user']:
+            n['read'] = True
+    save_notifs(notifs)
+    return jsonify({'ok': True})
+
+@app.route('/api/notifications/count', methods=['GET'])
+@login_required
+def api_notif_count():
+    notifs = load_notifs()
+    count = sum(1 for n in notifs if n.get('to') == session['user'] and not n.get('read'))
+    return jsonify({'count': count})
+
 # ==================== ARCHIVOS ESTÁTICOS ====================
-BLOCKED = {'server.py', 'users.json', '.gitignore', 'login.html', '.env'}
+BLOCKED = {'server.py', 'users.json', 'notifications.json', '.gitignore', 'login.html', '.env'}
 
 @app.route('/<path:filename>')
 def serve_static(filename):
@@ -322,6 +456,7 @@ def serve_static(filename):
 
 if __name__ == '__main__':
     os.makedirs(NODOS_DIR, exist_ok=True)
+    os.makedirs(PENDING_DIR, exist_ok=True)
     init_db()
     print(f'\n  Creador de Diagramas · Server')
     print(f'  http://{HOST}:{PORT}')

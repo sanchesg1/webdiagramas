@@ -16,9 +16,11 @@ Thumbs.db
 .idea/
 
 # Nodos (cada instalación tiene los suyos)
+nodos/*.json
 
 # Base de datos de usuarios
 users.json
+notifications.json
 
 # Pendientes de aprobación
 pendientes/
