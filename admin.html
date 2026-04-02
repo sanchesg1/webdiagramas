@@ -1,464 +1,925 @@
-#!/usr/bin/env python3
-"""
-Creador de Diagramas · Server
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creador de diagramas · LinkUp</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select:none;
+  font-family:'JetBrains Mono','Fira Code','SF Mono','Courier New',monospace;
+  background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+#toolbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--toolbar);border-bottom:1px solid var(--line);z-index:20;flex-shrink:0;flex-wrap:wrap;transition:background .3s;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:768px){
+  #toolbar{flex-wrap:nowrap;gap:4px;padding:6px 10px}
+  .tb-btn{padding:4px 8px;font-size:10px;white-space:nowrap}
+  .panel{max-width:calc(100vw - 20px)!important;left:10px!important;right:10px!important}
+}
+#toolbar .logo{color:var(--accent);font-weight:700;font-size:14px;letter-spacing:1px}
+.sep{color:var(--line);font-size:11px}
+.tb-btn{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:5px 14px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:600;transition:.15s;color:var(--text-dim)}
+.tb-btn:hover{filter:brightness(1.2)}
+.tb-btn.cyan{color:var(--accent);border-color:var(--accent-dim)}.tb-btn.cyan.active{background:var(--accent);color:var(--bg)}
+.tb-btn.yellow{color:#e5a800;border-color:#e5a80033}.tb-btn.yellow.active{background:#e5a800;color:var(--bg)}
+.tb-btn.green{color:var(--green);border-color:var(--green-dim)}
+.tb-btn.red{color:#b07a7a;border-color:#b07a7a33;background:#b07a7a11}
+.tb-btn.gray{color:var(--text-dim)}
+.tb-btn.theme-toggle{font-size:16px;padding:4px 10px;line-height:1}
+.tb-btn:disabled{opacity:.3;cursor:default;filter:none}
+.spacer{flex:1}
+#toolbar .status{color:var(--text-mute);font-size:10px}.nodo-name{color:#b0985a}
+.tb-input{background:var(--input-bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit;outline:none;transition:background .3s,color .3s}
+.tb-input:focus{border-color:var(--accent)}
+select.tb-input{color:var(--text)}
+.panel{position:absolute;top:50px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;z-index:30;display:none;transition:background .3s}
+.panel.open{display:block}.panel h3{font-size:13px;font-weight:700;margin-bottom:10px}
+.panel .close-btn{margin-top:10px;background:var(--btn);color:var(--text-dim);border:1px solid var(--line);border-radius:4px;padding:4px 12px;cursor:pointer;font-size:11px;font-family:inherit}
+.panel label{font-size:10px;color:var(--text-mute);display:block;margin-bottom:3px;letter-spacing:1px}
+.panel .field{margin-bottom:8px}.panel .field input,.panel .field select{width:100%}
+#canvas-wrap{flex:1;overflow:hidden;position:relative;background:var(--bg);transition:background .3s}
+#canvas-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+#canvas-svg.editing{z-index:10}
+#canvas-dom{position:absolute;top:0;left:0;width:0;height:0;z-index:5}
+.conn-hit{pointer-events:stroke;cursor:pointer}
+.device{position:absolute;border-radius:6px;transition:background .15s,border-color .15s}
+.device-header{padding:6px 10px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;border-radius:6px 6px 0 0;white-space:nowrap;overflow:hidden;color:var(--dev-text)}
+.device-header span{overflow:hidden;text-overflow:ellipsis}
+.device-actions{display:flex;gap:3px;align-items:center;flex-shrink:0;margin-left:4px}
+.device-action{background:none;border:none;cursor:pointer;font-size:14px;padding:0 3px;line-height:1;opacity:.45;transition:opacity .15s}
+.device-action:hover{opacity:1}
+.device-action.del:hover{color:#b07a7a}
+.device-action.dup:hover{color:var(--accent)}
+.dev-link-btn{border:1px solid var(--line);border-radius:3px;cursor:pointer;font-size:9px;font-weight:700;font-family:inherit;padding:1px 5px;line-height:1.3;transition:.15s;pointer-events:auto;background:none}
+.dev-link-btn:hover{filter:brightness(1.3)}
+.dev-link-btn.backup{background:#3b82f620;color:#3b82f6;border-color:#3b82f644}
+.dev-link-btn.backup.set{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.dev-link-btn.monitoreo{background:#f59e0b20;color:#f59e0b;border-color:#f59e0b44}
+.dev-link-btn.monitoreo.set{background:#f59e0b;color:#000;border-color:#f59e0b}
+.type-badge{font-size:10px;padding:2px 7px;border-radius:3px;margin-right:8px;font-weight:700;flex-shrink:0;letter-spacing:.5px}
+.port{position:absolute;width:42px;height:18px;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.1s;overflow:hidden}
+.port:hover{border-color:var(--accent)!important;filter:brightness(1.3)}
+.port .pnum{font-size:8px;font-weight:700;line-height:1;pointer-events:none;letter-spacing:.2px}
+.port .ptype{display:none}
+.port-label{position:absolute;font-size:9px;white-space:nowrap;pointer-events:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;text-align:center;transform:translateX(-50%);color:var(--text-dim)}
+.canvas-meta{position:absolute;left:16px;top:16px;border:1px solid var(--line);border-radius:6px;padding:12px 18px;pointer-events:auto;cursor:move;display:none;transition:background .3s;z-index:2;overflow:hidden}
+.canvas-meta.visible{display:block}
+.canvas-meta .mn{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.canvas-meta .ml{font-size:10px;color:var(--text-dim);line-height:1.6}
+#conn-indicator{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:var(--accent-dim);border:1px solid var(--accent);border-radius:6px;padding:6px 16px;font-size:12px;color:var(--accent);z-index:20;pointer-events:none;display:none}
+#empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#empty-state .inner{text-align:center;color:var(--text-mute)}
+#empty-state .icon{font-size:48px;margin-bottom:12px}
+.popup-editor{position:fixed;background:var(--panel);border:1px solid var(--accent-dim);border-radius:6px;padding:8px 10px;z-index:40;display:none;gap:6px;align-items:center}
+.popup-editor.open{display:flex}
+.popup-editor input,.popup-editor select{width:auto}
+.popup-editor button{background:var(--accent);color:var(--bg);border:none;border-radius:3px;padding:3px 8px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit}
+#conn-edit{display:none;align-items:center;gap:8px}
+#conn-edit.open{display:flex}
+.resize-handle{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;opacity:.3;transition:opacity .15s}
+.resize-handle:hover{opacity:.8}
+kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding:1px 5px;font-size:10px;font-family:inherit}
+.dev-body-name{position:absolute;width:100%;text-align:center;font-size:12px;font-weight:700;color:var(--dev-text);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <img src="https://linkup.ar/images/linkup-white.svg" alt="LinkUp" style="height:18px;filter:brightness(0) saturate(100%) invert(26%) sepia(60%) saturate(4500%) hue-rotate(258deg) brightness(85%) contrast(95%)">
+  <span class="logo">CREADOR DE DIAGRAMAS</span><span class="sep">│</span>
+  <button class="tb-btn cyan" id="btn-add">+ Equipo</button>
+  <button class="tb-btn yellow" id="btn-meta">Info nodo</button>
+  <button class="tb-btn green" id="btn-export">Exportar PNG</button>
+  <button class="tb-btn green" id="btn-export-pdf" style="color:#60a5fa;border-color:#60a5fa33">Exportar PDF</button>
+  <button class="tb-btn gray" id="btn-export-bw" title="Exportar PDF en blanco y negro para imprimir">⬛ PDF B&N</button>
+  <span class="sep">│</span>
+  <button class="tb-btn gray" id="btn-undo" title="Deshacer (Ctrl+Z)" disabled>↩ Deshacer</button>
+  <button class="tb-btn gray" id="btn-redo" title="Rehacer (Ctrl+Y)" disabled>↪ Rehacer</button>
+  <span class="sep">│</span>
+  <button class="tb-btn gray" id="btn-snap" title="Snap a grilla (20px)">⊞ Snap</button>
+  <span class="sep">│</span>
+  <button class="tb-btn gray" id="btn-save" title="Guardar proyecto (.json) en tu PC">💾 Guardar</button>
+  <button class="tb-btn green" id="btn-publish" title="Publicar diagrama al servidor">📤 Publicar</button>
+  <button class="tb-btn gray" id="btn-load" title="Cargar proyecto (.json)">📂 Cargar</button>
+  <input type="file" id="file-load" accept=".json" style="display:none">
+  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
+  <button class="tb-btn gray" id="btn-help">?</button>
+  <button class="tb-btn gray" id="btn-users" title="Gestionar usuarios">👥 Usuarios</button>
+  <button class="tb-btn gray" id="btn-pending" title="Revisiones pendientes" style="display:none">📋 Pendientes <span id="pending-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:3px;display:none">0</span></button>
+  <a class="tb-btn gray" href="/" style="text-decoration:none">← Menú</a>
+  <button class="tb-btn gray" id="btn-notif" title="Notificaciones" style="display:none">🔔 <span id="notif-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;display:none">0</span></button>
+  <button class="tb-btn gray" id="btn-logout" title="Cerrar sesión" style="color:#f87171">Salir</button>
+  <div id="conn-edit"><span class="sep">│</span>
+    <button class="tb-btn red" id="btn-del-conn">Eliminar</button>
+    <button class="tb-btn gray" id="btn-reset-route" title="Reset ruta a auto">↺ Reset</button>
+    <select class="tb-input" id="conn-mode-select" title="Modo de ruta" style="width:auto;padding:4px 6px;font-size:11px">
+      <option value="auto">Ruta auto</option>
+      <option value="direct">Directo</option>
+      <option value="L">L-shape</option>
+    </select>
+    <span class="sep">│</span>
+    <button class="tb-btn gray" id="btn-flip1" title="Invertir salida origen (arriba/abajo)" style="font-size:11px;padding:4px 8px">⇅ Origen</button>
+    <button class="tb-btn gray" id="btn-flip2" title="Invertir salida destino (arriba/abajo)" style="font-size:11px;padding:4px 8px">⇅ Destino</button>
+    <span class="sep">│</span>
+    <input class="tb-input" id="conn-label-input" type="text" placeholder="Etiqueta conexión..." style="width:160px">
+    <span class="sep">│</span>
+    <button class="tb-btn gray" id="btn-wireless" title="Conexión inalámbrica (línea punteada)" style="font-size:11px;padding:4px 8px">〰 Wireless</button>
+  </div>
+  <div class="spacer"></div>
+  <span class="status" id="status-bar"></span>
+</div>
 
-pip install flask --break-system-packages
-python3 server.py
-"""
+<div class="panel" id="panel-add" style="left:16px;max-width:420px;max-height:78vh;overflow-y:auto;">
+  <h3 style="color:var(--accent)">Agregar equipo</h3>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <select class="tb-input" id="custom-type" style="width:100px;padding:4px 6px">
+        <option value="switch">Switch</option><option value="router">Router</option>
+        <option value="ups">UPS</option><option value="antenna">Antena</option>
+      </select>
+      <input class="tb-input" id="custom-name" type="text" placeholder="Nombre..." style="width:160px">
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:10px;color:var(--text-mute);width:36px">ETH</span>
+      <input class="tb-input" id="cp-eth" type="number" min="0" max="48" value="8" style="width:46px;text-align:center;padding:3px 4px">
+      <span style="font-size:10px;color:#5a7a9a;width:32px;margin-left:4px">SFP</span>
+      <input class="tb-input" id="cp-sfp" type="number" min="0" max="48" value="0" style="width:46px;text-align:center;padding:3px 4px">
+      <span style="font-size:10px;color:#5a8a96;width:36px;margin-left:4px">SFP+</span>
+      <input class="tb-input" id="cp-sfpp" type="number" min="0" max="24" value="0" style="width:46px;text-align:center;padding:3px 4px">
+      <span style="font-size:10px;color:#a08a5a;width:44px;margin-left:4px">COMBO</span>
+      <input class="tb-input" id="cp-combo" type="number" min="0" max="12" value="0" style="width:46px;text-align:center;padding:3px 4px">
+    </div>
+    <button class="tb-btn cyan" id="btn-add-custom" style="align-self:flex-start;padding:5px 16px;font-weight:700">+ Agregar</button>
+  </div>
+  <button class="close-btn" onclick="togglePanel('panel-add')">Cerrar</button>
+</div>
+<div class="panel" id="panel-meta" style="left:16px;width:300px;border-color:#b0985a33;">
+  <h3 style="color:#b0985a">Información del nodo</h3>
+  <div class="field"><label>NOMBRE DEL NODO</label><input class="tb-input" id="meta-nodo" type="text" placeholder="Ej: NODO AGRONORT"></div>
+  <div class="field"><label>ULTIMO EDITOR</label><input class="tb-input" id="meta-editor" type="text" placeholder="Ej: Gines Sanchez"></div>
+  <div class="field"><label>FECHA ACTUALIZACIÓN</label><input class="tb-input" id="meta-fecha" type="text"></div>
+  <div class="field"><label>LINK (se abre en nueva pestaña)</label><div style="display:flex;gap:4px"><input class="tb-input" id="meta-link-label" type="text" placeholder="Texto del botón" style="flex:1"><input class="tb-input" id="meta-link-url" type="text" placeholder="https://..." style="flex:2"></div></div>
+  <div style="font-size:10px;color:var(--text-mute);margin-top:6px;line-height:1.5">Se muestra en el canvas y en el PNG exportado.</div>
+  <button class="close-btn" onclick="togglePanel('panel-meta')">Cerrar</button>
+</div>
+<div class="panel" id="panel-help" style="right:16px;left:auto;max-width:360px;font-size:12px;line-height:1.8;">
+  <h3 style="color:var(--accent)">Controles</h3>
+  <div><span style="color:#b0985a">Arrastrar header</span> — mover equipo</div>
+  <div><span style="color:#b0985a">Arrastrar esquina ◢</span> — redimensionar</div>
+  <div><span style="color:#b0985a">Click puerto → click puerto</span> — conectar</div>
+  <div><span style="color:#b0985a">Doble click puerto</span> — etiquetar</div>
+  <div><span style="color:#b0985a">Doble click nombre</span> — renombrar</div>
+  <div><span style="color:#b0985a">Click en línea</span> — seleccionar/etiquetar</div>
+  <div><span style="color:#b0985a">Arrastrar etiqueta</span> — reposicionar sobre la línea</div>
+  <div><span style="color:#b0985a">Arrastrar ■ handles</span> — redibujar ruta (modo auto)</div>
+  <div><span style="color:#b0985a">Selector de modo</span> — Auto / Directo / L-shape</div>
+  <div><span style="color:#b0985a">Rueda del mouse</span> — zoom</div>
+  <div><span style="color:#b0985a">Click medio / Alt+Arrastrar</span> — panear</div>
+  <div><span style="color:#b0985a">ESC</span> — cancelar conexión</div>
+  <div style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px">
+    <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> — deshacer &nbsp; <kbd>Ctrl</kbd>+<kbd>Y</kbd> — rehacer</div>
+    <div><span style="color:var(--accent)">⊞ Snap</span> — alinear a grilla &nbsp; <span style="color:var(--accent)">⧉</span> — duplicar equipo</div>
+  </div>
+  <div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:11px">
+    <div><span style="color:#8a7aaa">■</span> Router &nbsp;<span style="color:#6a8a96">■</span> Switch &nbsp;<span style="color:#6a9a7a">■</span> UPS &nbsp;<span style="color:#aa7a5a">■</span> Antena</div>
+    <div style="margin-top:4px">Puertos: <span style="color:var(--text-dim)">ETH</span> &nbsp;<span style="color:#6a80a0">SFP</span> &nbsp;<span style="color:#5a8a96">SFP+</span> &nbsp;<span style="color:#a08a5a">COMBO</span></div>
+  </div>
+  <button class="close-btn" onclick="togglePanel('panel-help')">Cerrar</button>
+</div>
+<div class="panel" id="panel-users" style="right:16px;left:auto;width:380px;max-height:70vh;overflow-y:auto;">
+  <h3 style="color:var(--accent)">Gestión de usuarios</h3>
+  <div id="users-list" style="margin-bottom:12px"></div>
+  <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:6px">
+    <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px">CREAR USUARIO</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+      <input class="tb-input" id="new-user" type="text" placeholder="Usuario" style="width:100px;font-size:11px">
+      <input class="tb-input" id="new-pass" type="text" placeholder="Contraseña" style="width:100px;font-size:11px">
+      <select class="tb-input" id="new-role" style="width:auto;padding:4px 6px;font-size:11px">
+        <option value="viewer">Viewer</option>
+        <option value="editor">Editor</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button class="tb-btn cyan" id="btn-create-user" style="padding:4px 10px;font-size:11px">+ Crear</button>
+    </div>
+    <div id="user-msg" style="font-size:11px;margin-top:6px;display:none"></div>
+  </div>
+  <button class="close-btn" onclick="togglePanel('panel-users')">Cerrar</button>
+</div>
+<div class="panel" id="panel-pending" style="right:16px;left:auto;width:420px;max-height:70vh;overflow-y:auto;">
+  <h3 style="color:#f59e0b">Revisiones pendientes</h3>
+  <div id="pending-list" style="margin-top:8px"></div>
+  <div id="pending-empty" style="font-size:12px;color:var(--text-mute);padding:16px 0;text-align:center">Sin pendientes</div>
+  <button class="close-btn" onclick="togglePanel('panel-pending')">Cerrar</button>
+</div>
+<div class="panel" id="panel-notif" style="right:16px;left:auto;width:400px;max-height:70vh;overflow-y:auto;">
+  <h3 style="color:#f59e0b">🔔 Notificaciones</h3>
+  <div id="notif-list" style="margin-top:8px"></div>
+  <div id="notif-empty" style="font-size:12px;color:var(--text-mute);padding:16px 0;text-align:center">Sin notificaciones</div>
+  <button class="close-btn" onclick="togglePanel('panel-notif')">Cerrar</button>
+</div>
+<!-- Reject modal -->
+<div id="reject-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);align-items:center;justify-content:center">
+  <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;width:400px;max-width:calc(100vw - 32px)">
+    <h3 style="color:#f87171;font-size:14px;margin-bottom:12px">Rechazar diagrama</h3>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px" id="reject-info"></div>
+    <textarea id="reject-reason" class="tb-input" placeholder="Motivo del rechazo..." style="width:100%;height:80px;resize:vertical;font-size:12px;font-family:inherit" maxlength="300"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+      <span id="reject-counter" style="font-size:10px;color:var(--text-mute)">300 caracteres disponibles</span>
+      <div style="display:flex;gap:6px">
+        <button class="tb-btn gray" onclick="closeRejectModal()">Cancelar</button>
+        <button class="tb-btn red" id="reject-confirm-btn">Rechazar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Diff modal -->
+<div id="diff-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);align-items:center;justify-content:center">
+  <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;width:500px;max-width:calc(100vw - 32px);max-height:80vh;overflow-y:auto">
+    <h3 style="color:var(--accent);font-size:14px;margin-bottom:12px">Cambios realizados</h3>
+    <div id="diff-content" style="font-size:12px;line-height:1.8"></div>
+    <button class="tb-btn gray" onclick="closeDiffModal()" style="margin-top:14px">Cerrar</button>
+  </div>
+</div>
 
-import os, hashlib, json, time
-from functools import wraps
-from flask import Flask, request, jsonify, send_from_directory, redirect, session, abort
+<div id="canvas-wrap">
+  <svg id="canvas-svg"></svg>
+  <div id="canvas-dom">
+    <div class="canvas-meta" id="canvas-meta"><div class="mn" id="cm-nodo"></div><div class="ml" id="cm-fecha"></div><div class="ml" id="cm-editor"></div><a class="ml" id="cm-link" href="#" target="_blank" style="display:none;color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer;pointer-events:auto"></a><div class="resize-handle" id="meta-resize"></div></div>
+  </div>
+  <div id="empty-state"><div class="inner"><div class="icon">⬡</div><div class="t1" style="font-size:14px;font-weight:600">Agregá un equipo para empezar</div><div class="t2" style="font-size:12px;margin-top:4px">Click en "+ Equipo" arriba</div></div></div>
+  <div id="conn-indicator">Seleccioná el puerto destino · ESC para cancelar</div>
+</div>
+<div class="popup-editor" id="port-editor">
+  <input class="tb-input" id="port-edit-input" type="text" placeholder="Etiqueta..." style="width:130px;font-size:11px">
+  <button id="port-edit-ok">OK</button>
+</div>
+<div class="popup-editor" id="name-editor">
+  <input class="tb-input" id="name-edit-input" type="text" style="width:200px">
+  <button id="name-edit-ok">OK</button>
+</div>
+<div class="popup-editor" id="url-editor">
+  <span id="url-edit-label" style="font-size:10px;font-weight:700;letter-spacing:.5px"></span>
+  <input class="tb-input" id="url-edit-input" type="text" placeholder="https://..." style="width:280px;font-size:11px">
+  <button id="url-edit-ok">OK</button>
+  <button id="url-edit-clear" style="background:var(--btn);color:#b07a7a;border:1px solid #b07a7a33;border-radius:3px;padding:3px 6px;cursor:pointer;font-size:10px;font-family:inherit">✕</button>
+</div>
 
-# Cargar .env si existe
-if os.path.exists('.env'):
-    with open('.env') as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith('#') and '=' in line:
-                k, v = line.split('=', 1)
-                os.environ.setdefault(k.strip(), v.strip())
+<script>
+const THEMES={
+  dark:{bg:'#0a0a0b',toolbar:'#111113',panel:'#18181b',btn:'#1a1a1e',line:'#2a2a2e',text:'#c8c8c8',textDim:'#888',textMute:'#555',accent:'#22d3ee',accentDim:'#22d3ee22',green:'#34d399',greenDim:'#34d39933',inputBg:'#0a0a0b',devBg:'#141418',devText:'#e0e0e0',portBg:'#222',portNum:'#666',gridDot:'#1a1a20',metaBg:'#141418ee',shadow:'#0008',connLabel:'#18181b',
+    dt:{switch:{hdr:'#1a2a2e',border:'#22d3ee44',badgeC:'#22d3ee',badgeBg:'#22d3ee22'},router:{hdr:'#1e1a2e',border:'#a78bfa44',badgeC:'#a78bfa',badgeBg:'#a78bfa22'},ups:{hdr:'#122a1a',border:'#34d39944',badgeC:'#34d399',badgeBg:'#34d39922'},antenna:{hdr:'#2a1e0e',border:'#fb923c44',badgeC:'#fb923c',badgeBg:'#fb923c22'}}},
+  light:{bg:'#f0f1f3',toolbar:'#ffffff',panel:'#ffffff',btn:'#e8eaed',line:'#d0d3d8',text:'#1a1a1a',textDim:'#666',textMute:'#999',accent:'#0891b2',accentDim:'#0891b218',green:'#16a34a',greenDim:'#16a34a22',inputBg:'#ffffff',devBg:'#ffffff',devText:'#1a1a1a',portBg:'#e0e2e6',portNum:'#666',gridDot:'#d0d3d8',metaBg:'#ffffffee',shadow:'#0002',connLabel:'#ffffff',
+    dt:{switch:{hdr:'#e6f7fa',border:'#0891b266',badgeC:'#0891b2',badgeBg:'#0891b218'},router:{hdr:'#ede9fe',border:'#7c3aed66',badgeC:'#7c3aed',badgeBg:'#7c3aed18'},ups:{hdr:'#dcfce7',border:'#16a34a66',badgeC:'#16a34a',badgeBg:'#16a34a18'},antenna:{hdr:'#fff3e0',border:'#ea580c66',badgeC:'#ea580c',badgeBg:'#ea580c18'}}}
+};
+const CC_D=["#22d3ee","#f472b6","#a78bfa","#34d399","#fbbf24","#fb923c","#f87171","#60a5fa","#c084fc","#4ade80","#e879f9","#2dd4bf","#facc15","#f97316","#818cf8","#fb7185","#a3e635","#38bdf8","#c4b5fd","#fda4af","#67e8f9","#d946ef","#84cc16","#f43f5e","#06b6d4","#ec4899","#8b5cf6","#10b981","#eab308","#f59e0b","#ef4444","#3b82f6","#a855f7","#22c55e","#d946ef","#14b8a6","#fde047","#ea580c","#6366f1","#e11d48","#65a30d","#0ea5e9","#7c3aed","#be123c","#0d9488","#c026d3","#15803d","#f97316"];
+const CC_L=["#0891b2","#db2777","#7c3aed","#16a34a","#ca8a04","#ea580c","#dc2626","#2563eb","#9333ea","#15803d","#a21caf","#0d9488","#a16207","#c2410c","#4f46e5","#e11d48","#65a30d","#0284c7","#6d28d9","#be123c","#0e7490","#86198f","#4d7c0f","#b91c1c","#0c4a6e","#9d174d","#5b21b6","#064e3b","#854d0e","#9a3412","#991b1b","#1e40af","#6b21a8","#166534","#7e22ce","#115e59","#713f12","#7c2d12","#3730a3","#881337","#3f6212","#075985","#4c1d95","#9f1239","#134e4a","#701a75","#14532d","#c2410c"];
+const BADGES={switch:'SW',router:'RT',ups:'UPS',antenna:'ANT'};
+const PT_COLORS={eth:'#888',sfp:'#3b82f6','sfp+':'#06b6d4',combo:'#f59e0b'};
+const PT_LABELS={eth:'ETH',sfp:'SFP','sfp+':'SFP+',combo:'CMB'};
+// Compute per-type port label for a device: ETH1, ETH2, SFP1, SFP+1, etc.
+function portTypeLabel(dev,idx){
+  const pt=dev.portTypes[idx]||'eth';
+  let n=0;
+  for(let i=0;i<=idx;i++){if((dev.portTypes[i]||'eth')===pt)n++;}
+  return(PT_LABELS[pt]||pt.toUpperCase())+n;
+}
+let currentTheme='dark';
+function T(){return THEMES[currentTheme];}
+function cc(){return currentTheme==='dark'?CC_D:CC_L;}
+function dts(type){return T().dt[type]||T().dt.switch;}
+function applyTheme(){
+  const t=T();const s=document.documentElement.style;
+  for(const[k,v]of Object.entries({bg:t.bg,toolbar:t.toolbar,panel:t.panel,btn:t.btn,line:t.line,text:t.text,'text-dim':t.textDim,'text-mute':t.textMute,accent:t.accent,'accent-dim':t.accentDim,green:t.green,'green-dim':t.greenDim,'input-bg':t.inputBg,'dev-text':t.devText}))s.setProperty('--'+k,v);
+  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'☀':'☾';
+  const oldC=currentTheme==='dark'?CC_L:CC_D,newC=cc();
+  connections.forEach(c=>{const i=oldC.indexOf(c.color);if(i>=0)c.color=newC[i];});
+  deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());render();
+}
+function mkPorts(groups){const arr=[];groups.forEach(g=>{for(let i=0;i<g.count;i++)arr.push(g.type);});return arr;}
+const PW=42,PH=18,PG=4,HDR_H=34,PAD_X=16,PAD_Y=14,MIN_DEV_W=180,GRID_SIZE=20,DEFAULT_ARM=50;
+let devices=[],connections=[],nextId=1,colorIdx=0;
+let zoom=1,panX=0,panY=0;
+let dragging=null,dragOff={x:0,y:0},resizing=null;
+let panning=false,panStartX=0,panStartY=0;
+let connectingFrom=null,selectedConn=null;
+let editingPort=null,editingName=null;
+let snapEnabled=false,dragUndoPushed=false;
+let draggingLabel=null,labelDragStart={x:0,y:0,dx:0,dy:0};
+let draggingHandle=null;
+let metaPos={x:16,y:16},metaSize={w:300,h:80},draggingMeta=false,resizingMeta=false,metaDragOff={x:0,y:0};
+const undoStack=[],redoStack=[],MAX_UNDO=60;
+function captureState(){return JSON.stringify({devices,connections,nextId,colorIdx});}
+function pushUndo(){undoStack.push(captureState());if(undoStack.length>MAX_UNDO)undoStack.shift();redoStack.length=0;updUndoBtns();}
+function restoreState(json){const s=JSON.parse(json);devices=s.devices;connections=s.connections;nextId=s.nextId;colorIdx=s.colorIdx;selectedConn=null;connectingFrom=null;connIndicator.style.display='none';connEdit.classList.remove('open');deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());render();}
+function undo(){if(!undoStack.length)return;redoStack.push(captureState());restoreState(undoStack.pop());updUndoBtns();}
+function redo(){if(!redoStack.length)return;undoStack.push(captureState());restoreState(redoStack.pop());updUndoBtns();}
+function updUndoBtns(){$('btn-undo').disabled=!undoStack.length;$('btn-redo').disabled=!redoStack.length;}
+function snap(v){return snapEnabled?Math.round(v/GRID_SIZE)*GRID_SIZE:v;}
+const $=id=>document.getElementById(id);
+const canvasWrap=$('canvas-wrap'),svgEl=$('canvas-svg'),domEl=$('canvas-dom');
+const emptyState=$('empty-state'),connIndicator=$('conn-indicator'),statusBar=$('status-bar');
+const metaNodo=$('meta-nodo'),metaEditor=$('meta-editor'),metaFecha=$('meta-fecha'),metaLinkLabel=$('meta-link-label'),metaLinkUrl=$('meta-link-url');
+const canvasMeta=$('canvas-meta'),cmNodo=$('cm-nodo'),cmFecha=$('cm-fecha'),cmEditor=$('cm-editor');
+const connEdit=$('conn-edit'),connLabelInput=$('conn-label-input');
+const portEditor=$('port-editor'),portEditInput=$('port-edit-input');
+const nameEditor=$('name-editor'),nameEditInput=$('name-edit-input');
+function todayStr(){const d=new Date(),m=["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];return`${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`;}
+metaFecha.value=todayStr();
 
-# ==================== CONFIGURACIÓN ====================
-HOST = '0.0.0.0'
-PORT = int(os.environ.get('PORT', 8080))
-SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-key-cambiar-en-produccion')
-DATA_DIR = os.environ.get('DATA_DIR', '.')  # En Railway: /app/data
-DB_FILE = os.path.join(DATA_DIR, 'users.json')
-NODOS_DIR = os.path.join(DATA_DIR, 'nodos')
-PENDING_DIR = os.path.join(DATA_DIR, 'pendientes')
-NOTIF_FILE = os.path.join(DATA_DIR, 'notifications.json')
-DEFAULT_ADMIN = os.environ.get('ADMIN_USER', 'admin')
-DEFAULT_PASS = os.environ.get('ADMIN_PASS', 'admin1234')
-# =========================================================
+// ==================== DEVICE SIZE & PORT LAYOUT ====================
+const isAnt=dev=>dev.type==='antenna';
+function autoSize(dev){
+  const n=dev.portTypes.length;
+  if(isAnt(dev)){
+    // Antenna: compact header (badge+actions only), name in body, single row of ports at bottom
+    const nameW=dev.label.length*8+60;
+    const portsW=PAD_X*2+n*(PW+PG)-PG;
+    const minW=Math.max(MIN_DEV_W,nameW,portsW);
+    const minH=HDR_H+20+PH+PAD_Y+10; // header + name area + ports + padding
+    return{minW,minH};
+  }
+  const topN=Math.ceil(n/2);const nameW=dev.label.length*8+120;const portsW=PAD_X*2+topN*(PW+PG)-PG;
+  return{minW:Math.max(MIN_DEV_W,nameW,portsW),minH:HDR_H+PAD_Y+PH+20+PH+PAD_Y};
+}
+function devSize(dev){const{minW,minH}=autoSize(dev);return{w:Math.max(dev.cw||0,minW),h:Math.max(dev.ch||0,minH)};}
+function portPositions(dev){
+  const{w,h}=devSize(dev);const n=dev.portTypes.length;
+  if(isAnt(dev)){
+    // Antenna: all ports in a single row at the bottom
+    const pos=[];const rowW=n*(PW+PG)-PG;const startX=(w-rowW)/2;
+    for(let i=0;i<n;i++)pos.push({x:startX+i*(PW+PG),y:h-PH-PAD_Y,side:'bottom'});
+    return pos;
+  }
+  const topN=Math.ceil(n/2),botN=n-topN;const pos=[];
+  const topW=topN*(PW+PG)-PG,topX=(w-topW)/2;
+  for(let i=0;i<topN;i++)pos.push({x:topX+i*(PW+PG),y:HDR_H+PAD_Y,side:'top'});
+  if(botN>0){const bW=botN*(PW+PG)-PG,bX=(w-bW)/2;for(let i=0;i<botN;i++)pos.push({x:bX+i*(PW+PG),y:h-PH-PAD_Y,side:'bottom'});}
+  return pos;
+}
+function portAbsCenter(dev,idx){const pp=portPositions(dev);if(!pp[idx])return{x:dev.x,y:dev.y};return{x:dev.x+pp[idx].x+PW/2,y:dev.y+pp[idx].y+PH/2};}
+function portAbsInfo(dev,idx){const pp=portPositions(dev);if(!pp[idx])return{x:dev.x,y:dev.y,side:'top'};return{x:dev.x+pp[idx].x+PW/2,y:dev.y+pp[idx].y+PH/2,side:pp[idx].side};}
 
-app = Flask(__name__, static_folder=None)
-app.secret_key = SECRET_KEY
-app.config['PERMANENT_SESSION_LIFETIME'] = 86400 * 7
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-app.config['SESSION_COOKIE_HTTPONLY'] = True
+// ==================== ORTHOGONAL ROUTING (multi-mode) ====================
+// Modes: 'auto' = 5-segment orthogonal, 'direct' = straight line, 'L' = single L-bend
+function routeCalc(x1,y1,s1,x2,y2,s2,conn,offset){
+  const off=offset||0;const autoArm=DEFAULT_ARM+off*6;
+  const arm1=conn&&conn.routeArm1!=null?conn.routeArm1:autoArm;
+  const arm2=conn&&conn.routeArm2!=null?conn.routeArm2:autoArm;
+  const flip1=conn&&conn.flipArm1;const flip2=conn&&conn.flipArm2;
+  const dir1=flip1?(s1==='top'?1:-1):(s1==='top'?-1:1);
+  const dir2=flip2?(s2==='top'?1:-1):(s2==='top'?-1:1);
+  const ey1=y1+dir1*arm1;
+  const ey2=y2+dir2*arm2;
+  const autoMidX=Math.round((x1+x2)/2)+off*12;
+  const midX=conn&&conn.routeMidX!=null?conn.routeMidX:autoMidX;
+  return{x1,y1,ey1,midX,ey2,x2,y2};
+}
+function getRouteMode(conn){return(conn&&conn.routeMode)||'auto';}
+function lBendY(x1,y1,x2,y2,conn){return conn&&conn.routeLBendY!=null?conn.routeLBendY:Math.round((y1+y2)/2);}
+function routePath(x1,y1,s1,x2,y2,s2,conn,offset){
+  const mode=getRouteMode(conn);
+  if(mode==='direct') return`M${x1} ${y1}L${x2} ${y2}`;
+  if(mode==='L'){const by=lBendY(x1,y1,x2,y2,conn);return`M${x1} ${y1}L${x1} ${by}L${x2} ${by}L${x2} ${y2}`;}
+  const r=routeCalc(x1,y1,s1,x2,y2,s2,conn,offset);
+  return`M${r.x1} ${r.y1}L${r.x1} ${r.ey1}L${r.midX} ${r.ey1}L${r.midX} ${r.ey2}L${r.x2} ${r.ey2}L${r.x2} ${r.y2}`;
+}
+function routeMidpoint(x1,y1,s1,x2,y2,s2,conn,offset){
+  const mode=getRouteMode(conn);
+  if(mode==='direct') return{x:(x1+x2)/2,y:(y1+y2)/2};
+  if(mode==='L'){const by=lBendY(x1,y1,x2,y2,conn);return{x:(x1+x2)/2,y:by};}
+  const r=routeCalc(x1,y1,s1,x2,y2,s2,conn,offset);return{x:r.midX,y:(r.ey1+r.ey2)/2};
+}
+function routeHandles(x1,y1,s1,x2,y2,s2,conn,offset){
+  const r=routeCalc(x1,y1,s1,x2,y2,s2,conn,offset);
+  return{arm1:{x:r.x1,y:r.ey1},channel:{x:r.midX,y:(r.ey1+r.ey2)/2},arm2:{x:r.x2,y:r.ey2}};
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function s2c(sx,sy){const r=canvasWrap.getBoundingClientRect();return{x:(sx-r.left-panX)/zoom,y:(sy-r.top-panY)/zoom};}
+function getMeta(){return{nodo:metaNodo.value,editor:metaEditor.value,fecha:metaFecha.value,linkLabel:metaLinkLabel.value,linkUrl:metaLinkUrl.value};}
+function findConn(devId,pIdx){return connections.find(c=>(c.from.devId===devId&&c.from.pIdx===pIdx)||(c.to.devId===devId&&c.to.pIdx===pIdx));}
 
-# ==================== USUARIOS ====================
-def load_users():
-    if os.path.exists(DB_FILE):
-        with open(DB_FILE, 'r') as f:
-            return json.load(f)
-    return {}
+// ==================== PANELS ====================
+function togglePanel(id){const el=$(id);const o=el.classList.contains('open');document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));if(!o)el.classList.add('open');updTb();}
+function updTb(){$('btn-add').classList.toggle('active',$('panel-add').classList.contains('open'));$('btn-meta').classList.toggle('active',$('panel-meta').classList.contains('open'));}
+$('btn-add').onclick=()=>togglePanel('panel-add');
+$('btn-meta').onclick=()=>togglePanel('panel-meta');
+$('btn-help').onclick=()=>togglePanel('panel-help');
+$('btn-users').onclick=()=>{togglePanel('panel-users');loadUsers();};
+$('btn-logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});window.location.href='/login';};
+// Role-based UI
+fetch('/api/me').then(r=>r.json()).then(d=>{
+  if(d.role==='admin'){$('btn-pending').style.display='';loadPending();setInterval(()=>{fetch('/api/pending').then(r=>r.json()).then(list=>updPendingCount(list.length)).catch(()=>{});},30000);}
+  if(d.role!=='admin'){$('btn-users').style.display='none';}
+  // Notifications for everyone
+  $('btn-notif').style.display='';checkNotifs();setInterval(checkNotifs,30000);
+}).catch(()=>{});
+async function loadUsers(){
+  try{const r=await fetch('/api/users');if(!r.ok)return;const users=await r.json();
+  const list=$('users-list');list.innerHTML='';
+  users.forEach(u=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)';
+    row.innerHTML=`<div><span style="font-weight:600;color:var(--text)">${u.user}</span> <span style="font-size:10px;color:${u.role==='admin'?'var(--accent)':'var(--text-mute)'};margin-left:6px">${u.role.toUpperCase()}</span><div style="font-size:10px;color:var(--text-mute)">${u.created||''}</div></div>`;
+    const acts=document.createElement('div');acts.style.cssText='display:flex;gap:4px';
+    const delBtn=document.createElement('button');delBtn.className='tb-btn red';delBtn.style.cssText='font-size:10px;padding:2px 8px';delBtn.textContent='✕';delBtn.title='Eliminar';
+    delBtn.onclick=async()=>{if(!confirm('Eliminar usuario '+u.user+'?'))return;const r=await fetch('/api/users/'+u.user,{method:'DELETE'});const d=await r.json();if(d.ok)loadUsers();else alert(d.error);};
+    acts.appendChild(delBtn);row.appendChild(acts);list.appendChild(row);});
+  }catch(e){}
+}
+$('btn-create-user').onclick=async()=>{
+  const user=$('new-user').value.trim(),pass=$('new-pass').value,role=$('new-role').value;
+  const msg=$('user-msg');msg.style.display='none';
+  if(!user||!pass){msg.textContent='Completá usuario y contraseña';msg.style.color='#f87171';msg.style.display='block';return;}
+  const r=await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,pass,role})});
+  const d=await r.json();
+  if(d.ok){$('new-user').value='';$('new-pass').value='';msg.textContent='Usuario creado';msg.style.color='var(--green)';msg.style.display='block';loadUsers();}
+  else{msg.textContent=d.error;msg.style.color='#f87171';msg.style.display='block';}
+};
+$('btn-theme').onclick=()=>{currentTheme=currentTheme==='dark'?'light':'dark';applyTheme();};
+$('btn-snap').onclick=()=>{snapEnabled=!snapEnabled;$('btn-snap').classList.toggle('active',snapEnabled);$('btn-snap').style.color=snapEnabled?'var(--accent)':'';$('btn-snap').style.borderColor=snapEnabled?'var(--accent-dim)':'';if(snapEnabled){pushUndo();devices.forEach(d=>{d.x=snap(d.x);d.y=snap(d.y);});render();}else{renderSVG();}};
+$('btn-undo').onclick=undo;$('btn-redo').onclick=redo;
+function addDevice(label,portTypes,type,cw,ch){devices.push({id:nextId++,label,portTypes:[...portTypes],type:type||'switch',x:snap(100+((nextId-1)*30)%400),y:snap(80+((nextId-1)*40)%300),portLabels:{},cw:cw||0,ch:ch||0,urlBackup:'',urlMonitoreo:''});render();}
+function duplicateDevice(dev){pushUndo();devices.push({id:nextId++,label:dev.label+' (copia)',portTypes:[...dev.portTypes],type:dev.type,x:snap(dev.x+40),y:snap(dev.y+40),portLabels:{...dev.portLabels},cw:dev.cw,ch:dev.ch,urlBackup:dev.urlBackup||'',urlMonitoreo:dev.urlMonitoreo||''});render();}
+$('btn-add-custom').onclick=()=>{const n=$('custom-name').value.trim(),t=$('custom-type').value;if(!n)return;const groups=[];const eN=parseInt($('cp-eth').value)||0;if(eN>0)groups.push({type:'eth',count:eN});const sN=parseInt($('cp-sfp').value)||0;if(sN>0)groups.push({type:'sfp',count:sN});const spN=parseInt($('cp-sfpp').value)||0;if(spN>0)groups.push({type:'sfp+',count:spN});const cN=parseInt($('cp-combo').value)||0;if(cN>0)groups.push({type:'combo',count:cN});if(!groups.length)groups.push({type:'eth',count:1});pushUndo();addDevice(n,mkPorts(groups),t);$('custom-name').value='';$('cp-eth').value='8';$('cp-sfp').value='0';$('cp-sfpp').value='0';$('cp-combo').value='0';togglePanel('panel-add');};
+$('custom-name').onkeydown=e=>{if(e.key==='Enter')$('btn-add-custom').click();};
+[metaNodo,metaEditor,metaFecha,metaLinkLabel,metaLinkUrl].forEach(el=>el.oninput=()=>updMeta());
+function updMeta(){
+  const m=getMeta(),vis=!!(m.nodo||m.editor);canvasMeta.classList.toggle('visible',vis);
+  const sc=metaSize.w/300; // scale factor based on width
+  cmNodo.textContent=m.nodo;cmNodo.style.fontSize=Math.round(15*sc)+'px';
+  cmFecha.textContent='ACTUALIZADO AL '+m.fecha;cmFecha.style.fontSize=Math.round(10*sc)+'px';
+  cmEditor.textContent=m.editor?'ULTIMO EDITOR: '+m.editor.toUpperCase():'';cmEditor.style.display=m.editor?'block':'none';cmEditor.style.fontSize=Math.round(10*sc)+'px';
+  const cmLink=$('cm-link');
+  if(m.linkUrl&&m.linkLabel){cmLink.textContent='🔗 '+m.linkLabel;cmLink.href=m.linkUrl;cmLink.style.display='block';cmLink.style.fontSize=Math.round(10*sc)+'px';cmLink.style.marginTop='4px';}
+  else{cmLink.style.display='none';}
+  canvasMeta.style.left=metaPos.x+'px';canvasMeta.style.top=metaPos.y+'px';
+  canvasMeta.style.width=metaSize.w+'px';canvasMeta.style.height=metaSize.h+'px';
+  canvasMeta.style.padding=Math.round(12*sc)+'px '+Math.round(18*sc)+'px';
+  const mRh=$('meta-resize');if(mRh)mRh.style.color=T().textMute;
+  updStatus();
+}
+canvasMeta.onmousedown=e=>{if(e.button!==0)return;e.stopPropagation();draggingMeta=true;const{x,y}=s2c(e.clientX,e.clientY);metaDragOff={x:x-metaPos.x,y:y-metaPos.y};};
+$('meta-resize').onmousedown=e=>{e.stopPropagation();e.preventDefault();resizingMeta=true;};
+$('meta-resize').innerHTML=`<svg width="14" height="14" viewBox="0 0 12 12"><path d="M10 2L2 10M10 6L6 10M10 10L10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+$('meta-resize').style.color=T().textMute;
+$('btn-del-conn').onclick=()=>{if(selectedConn!==null){pushUndo();connections=connections.filter(c=>c.id!==selectedConn);selectedConn=null;connEdit.classList.remove('open');render();}};
+$('btn-reset-route').onclick=()=>{const c=connections.find(c=>c.id===selectedConn);if(c){pushUndo();c.routeMidX=null;c.routeArm1=null;c.routeArm2=null;c.labelDx=0;c.labelDy=0;c.routeMode='auto';c.flipArm1=false;c.flipArm2=false;c.routeLBendY=null;$('conn-mode-select').value='auto';renderSVG();}};
+$('conn-mode-select').onchange=()=>{const c=connections.find(c=>c.id===selectedConn);if(c){pushUndo();c.routeMode=$('conn-mode-select').value;renderSVG();}};
+$('btn-wireless').onclick=()=>{const c=connections.find(c=>c.id===selectedConn);if(c){pushUndo();c.wireless=!c.wireless;$('btn-wireless').classList.toggle('active',c.wireless);$('btn-wireless').style.color=c.wireless?'var(--accent)':'';renderSVG();}};
+$('btn-flip1').onclick=()=>{const c=connections.find(c=>c.id===selectedConn);if(c){pushUndo();c.flipArm1=!c.flipArm1;renderSVG();}};
+$('btn-flip2').onclick=()=>{const c=connections.find(c=>c.id===selectedConn);if(c){pushUndo();c.flipArm2=!c.flipArm2;renderSVG();}};
+connLabelInput.oninput=()=>{const c=connections.find(c=>c.id===selectedConn);if(c){c.label=connLabelInput.value;renderSVG();}};
+$('port-edit-ok').onclick=savePL;portEditInput.onkeydown=e=>{if(e.key==='Enter')savePL();if(e.key==='Escape')closePE();};
+function savePL(){if(!editingPort)return;pushUndo();const d=devices.find(d=>d.id===editingPort.devId);if(d)d.portLabels[editingPort.pIdx]=portEditInput.value;closePE();render();}
+function closePE(){editingPort=null;portEditor.classList.remove('open');}
+$('name-edit-ok').onclick=saveNE;nameEditInput.onkeydown=e=>{if(e.key==='Enter')saveNE();if(e.key==='Escape')closeNE();};
+function saveNE(){if(editingName===null)return;pushUndo();const d=devices.find(d=>d.id===editingName);if(d)d.label=nameEditInput.value;closeNE();render();}
+function closeNE(){editingName=null;nameEditor.classList.remove('open');}
 
-def save_users(users):
-    with open(DB_FILE, 'w') as f:
-        json.dump(users, f, indent=2)
+// URL editor
+const urlEditor=$('url-editor'),urlEditInput=$('url-edit-input'),urlEditLabel=$('url-edit-label');
+let editingUrl=null; // {devId, field:'backup'|'monitoreo'}
+function openUrlEditor(devId,field){
+  const d=devices.find(d=>d.id===devId);if(!d)return;
+  editingUrl={devId,field};
+  urlEditLabel.textContent=field==='backup'?'BACKUP URL':'MONITOREO URL';
+  urlEditLabel.style.color=field==='backup'?'#3b82f6':'#f59e0b';
+  urlEditInput.value=field==='backup'?(d.urlBackup||''):(d.urlMonitoreo||'');
+  const{w}=devSize(d);const r=canvasWrap.getBoundingClientRect();
+  urlEditor.style.left=(r.left+panX+(d.x+w/2)*zoom-160)+'px';
+  urlEditor.style.top=(r.top+panY+(d.y)*zoom-10)+'px';
+  urlEditor.classList.add('open');setTimeout(()=>urlEditInput.focus(),50);
+}
+function saveUrl(){
+  if(!editingUrl)return;pushUndo();
+  const d=devices.find(d=>d.id===editingUrl.devId);
+  if(d){if(editingUrl.field==='backup')d.urlBackup=urlEditInput.value;else d.urlMonitoreo=urlEditInput.value;}
+  closeUrlEditor();render();
+}
+function clearUrl(){
+  if(!editingUrl)return;pushUndo();
+  const d=devices.find(d=>d.id===editingUrl.devId);
+  if(d){if(editingUrl.field==='backup')d.urlBackup='';else d.urlMonitoreo='';}
+  closeUrlEditor();render();
+}
+function closeUrlEditor(){editingUrl=null;urlEditor.classList.remove('open');}
+$('url-edit-ok').onclick=saveUrl;
+$('url-edit-clear').onclick=clearUrl;
+urlEditInput.onkeydown=e=>{if(e.key==='Enter')saveUrl();if(e.key==='Escape')closeUrlEditor();};
 
-def hash_pass(password):
-    return hashlib.sha256(password.encode()).hexdigest()
+// IP editor
 
-# Notifications
-def load_notifs():
-    if os.path.exists(NOTIF_FILE):
-        with open(NOTIF_FILE, 'r') as f:
-            return json.load(f)
-    return []
+// ==================== CANVAS EVENTS ====================
+let mouseX=0,mouseY=0;
+canvasWrap.onmousedown=e=>{if(e.button===1||(e.button===0&&e.altKey)){panning=true;panStartX=e.clientX-panX;panStartY=e.clientY-panY;e.preventDefault();}else if(e.button===0){selectedConn=null;connEdit.classList.remove('open');svgEl.classList.remove('editing');closePE();closeNE();closeUrlEditor();}};
+canvasWrap.onmousemove=e=>{
+  mouseX=e.clientX;mouseY=e.clientY;
+  if(panning){panX=e.clientX-panStartX;panY=e.clientY-panStartY;applyTx();return;}
+  if(draggingMeta){const pos=s2c(e.clientX,e.clientY);metaPos.x=pos.x-metaDragOff.x;metaPos.y=pos.y-metaDragOff.y;canvasMeta.style.left=metaPos.x+'px';canvasMeta.style.top=metaPos.y+'px';return;}
+  if(resizingMeta){const pos=s2c(e.clientX,e.clientY);metaSize.w=Math.max(180,pos.x-metaPos.x);metaSize.h=Math.max(50,pos.y-metaPos.y);updMeta();return;}
+  if(draggingLabel!==null){const pos=s2c(e.clientX,e.clientY);const c=connections.find(c=>c.id===draggingLabel);if(c){c.labelDx=labelDragStart.dx+(pos.x-labelDragStart.x);c.labelDy=labelDragStart.dy+(pos.y-labelDragStart.y);renderSVG();}return;}
+  if(draggingHandle){
+    const pos=s2c(e.clientX,e.clientY);const c=connections.find(c=>c.id===draggingHandle.connId);
+    if(c){
+      const h=draggingHandle;
+      if(h.handle==='channel'){c.routeMidX=h.startVal+(pos.x-h.startX);}
+      else if(h.handle==='lbend'){c.routeLBendY=h.startVal+(pos.y-h.startY);}
+      else if(h.handle==='arm1'){const rawY=h.startVal+(pos.y-h.startY);c.routeArm1=Math.max(20,Math.abs(rawY-h.y1));}
+      else if(h.handle==='arm2'){const rawY=h.startVal+(pos.y-h.startY);c.routeArm2=Math.max(20,Math.abs(rawY-h.y2));}
+      renderSVG();
+    }return;
+  }
+  if(resizing){const{x,y}=s2c(e.clientX,e.clientY);const d=devices.find(d=>d.id===resizing);if(d){const{minW,minH}=autoSize(d);d.cw=Math.max(minW,snap(x-d.x));d.ch=Math.max(minH,snap(y-d.y));render();}return;}
+  if(dragging!==null){const{x,y}=s2c(e.clientX,e.clientY);const d=devices.find(d=>d.id===dragging);if(d){d.x=snap(x-dragOff.x);d.y=snap(y-dragOff.y);renderPositions();}}
+  if(connectingFrom)renderCP();
+};
+canvasWrap.onmouseup=()=>{draggingLabel=null;draggingHandle=null;dragging=null;resizing=null;panning=false;dragUndoPushed=false;draggingMeta=false;resizingMeta=false;};
+canvasWrap.onwheel=e=>{e.preventDefault();zoom=Math.max(0.2,Math.min(3,zoom+(e.deltaY>0?-0.08:0.08)));applyTx();updStatus();};
+// Touch support
+let touchDist0=0,touchZoom0=1,touchPan=false,touchX0=0,touchY0=0;
+canvasWrap.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;touchDist0=Math.sqrt(dx*dx+dy*dy);touchZoom0=zoom;}
+  else if(e.touches.length===1){touchPan=true;touchX0=e.touches[0].clientX-panX;touchY0=e.touches[0].clientY-panY;}
+},{passive:false});
+canvasWrap.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;zoom=Math.max(0.2,Math.min(3,touchZoom0*(Math.sqrt(dx*dx+dy*dy)/touchDist0)));applyTx();updStatus();}
+  else if(e.touches.length===1&&touchPan){panX=e.touches[0].clientX-touchX0;panY=e.touches[0].clientY-touchY0;applyTx();}
+},{passive:false});
+canvasWrap.addEventListener('touchend',()=>{touchPan=false;},{passive:false});
+document.onkeydown=e=>{
+  if(e.key==='Escape'){connectingFrom=null;connIndicator.style.display='none';rmCP();}
+  if(e.key==='z'&&(e.ctrlKey||e.metaKey)&&!e.shiftKey){e.preventDefault();undo();}
+  if((e.key==='y'&&(e.ctrlKey||e.metaKey))||(e.key==='z'&&(e.ctrlKey||e.metaKey)&&e.shiftKey)){e.preventDefault();redo();}
+};
+function applyTx(){const t=`translate(${panX}px,${panY}px) scale(${zoom})`;svgEl.style.transform=t;svgEl.style.transformOrigin='0 0';domEl.style.transform=t;domEl.style.transformOrigin='0 0';}
 
-def save_notifs(notifs):
-    with open(NOTIF_FILE, 'w') as f:
-        json.dump(notifs, f, indent=2)
+// ==================== RENDER ====================
+const deviceElements=new Map();
+function render(){renderDevices();renderSVG();updStatus();updMeta();emptyState.style.display=devices.length===0&&!metaNodo.value?'flex':'none';}
+function updStatus(){const m=getMeta();statusBar.innerHTML=(m.nodo?`<span class="nodo-name">${esc(m.nodo)} · </span>`:'')+`Zoom ${Math.round(zoom*100)}% · ${devices.length} equipos · ${connections.length} links`;}
+function buildDeviceEl(dev){
+  const el=document.createElement('div');el.className='device';el.dataset.devId=dev.id;
+  const hdr=document.createElement('div');hdr.className='device-header';
+  const badge=document.createElement('span');badge.className='type-badge';badge.textContent=BADGES[dev.type]||'SW';
+  const nameSpan=document.createElement('span');nameSpan.className='dev-name';nameSpan.ondblclick=e=>{e.stopPropagation();openNE(dev);};
+  const actions=document.createElement('div');actions.className='device-actions';
+  const dupBtn=document.createElement('button');dupBtn.className='device-action dup';dupBtn.textContent='⧉';dupBtn.title='Duplicar';dupBtn.onclick=e=>{e.stopPropagation();duplicateDevice(dev);};
+  const delBtn=document.createElement('button');delBtn.className='device-action del';delBtn.textContent='✕';delBtn.title='Eliminar';delBtn.onclick=e=>{e.stopPropagation();pushUndo();devices=devices.filter(d=>d.id!==dev.id);connections=connections.filter(c=>c.from.devId!==dev.id&&c.to.devId!==dev.id);el.remove();deviceElements.delete(dev.id);render();};
+  // Link buttons B (backup) and M (monitoreo) — in header
+  let btnBTimer=null;
+  const btnB=document.createElement('button');btnB.className='dev-link-btn backup';btnB.textContent='B';btnB.title='Backup';
+  btnB.onclick=e=>{e.stopPropagation();clearTimeout(btnBTimer);btnBTimer=setTimeout(()=>{const d=devices.find(d=>d.id===dev.id);if(d&&d.urlBackup)window.open(d.urlBackup,'_blank');else openUrlEditor(dev.id,'backup');},250);};
+  btnB.ondblclick=e=>{e.stopPropagation();clearTimeout(btnBTimer);openUrlEditor(dev.id,'backup');};
+  let btnMTimer=null;
+  const btnM=document.createElement('button');btnM.className='dev-link-btn monitoreo';btnM.textContent='M';btnM.title='Monitoreo';
+  btnM.onclick=e=>{e.stopPropagation();clearTimeout(btnMTimer);btnMTimer=setTimeout(()=>{const d=devices.find(d=>d.id===dev.id);if(d&&d.urlMonitoreo)window.open(d.urlMonitoreo,'_blank');else openUrlEditor(dev.id,'monitoreo');},250);};
+  btnM.ondblclick=e=>{e.stopPropagation();clearTimeout(btnMTimer);openUrlEditor(dev.id,'monitoreo');};
+  actions.appendChild(btnB);actions.appendChild(btnM);actions.appendChild(dupBtn);actions.appendChild(delBtn);
+  hdr.appendChild(badge);hdr.appendChild(nameSpan);hdr.appendChild(actions);el.appendChild(hdr);
+  hdr.onmousedown=e=>{if(e.button!==0)return;e.stopPropagation();if(!dragUndoPushed){pushUndo();dragUndoPushed=true;}const{x,y}=s2c(e.clientX,e.clientY);dragging=dev.id;dragOff={x:x-dev.x,y:y-dev.y};};
+  const rh=document.createElement('div');rh.className='resize-handle';rh.innerHTML=`<svg width="14" height="14" viewBox="0 0 12 12"><path d="M10 2L2 10M10 6L6 10M10 10L10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  rh.onmousedown=e=>{e.stopPropagation();e.preventDefault();if(!dragUndoPushed){pushUndo();dragUndoPushed=true;}resizing=dev.id;};
+  el.appendChild(rh);return el;
+}
+function updateDeviceEl(el,dev){
+  const t=T();const{w,h}=devSize(dev);const dt=dts(dev.type);
+  el.style.cssText=`position:absolute;left:${dev.x}px;top:${dev.y}px;width:${w}px;height:${h}px;background:${t.devBg};border:1px solid ${dt.border};box-shadow:0 2px 16px ${t.shadow};border-radius:6px`;
+  const hdr=el.querySelector('.device-header');hdr.style.background=dt.hdr;
+  const badge=hdr.querySelector('.type-badge');badge.style.cssText=`font-size:10px;padding:2px 7px;border-radius:3px;margin-right:8px;font-weight:700;flex-shrink:0;letter-spacing:.5px;color:${dt.badgeC};background:${dt.badgeBg};border:1px solid ${dt.badgeC}44`;
+  // Antenna: name in body, not in header
+  const headerName=hdr.querySelector('.dev-name');
+  headerName.textContent=isAnt(dev)?'':dev.label;
+  hdr.querySelectorAll('.device-action').forEach(a=>{a.style.color=t.textDim;});
+  el.querySelector('.resize-handle').style.color=t.textMute;
+  // Update B/M buttons
+  const btnB=el.querySelector('.dev-link-btn.backup'),btnM=el.querySelector('.dev-link-btn.monitoreo');
+  if(btnB){btnB.classList.toggle('set',!!dev.urlBackup);btnB.title=dev.urlBackup?'Backup: '+dev.urlBackup+'\nClick: abrir · Doble click: editar':'Backup — click para configurar URL';}
+  if(btnM){btnM.classList.toggle('set',!!dev.urlMonitoreo);btnM.title=dev.urlMonitoreo?'Monitoreo: '+dev.urlMonitoreo+'\nClick: abrir · Doble click: editar':'Monitoreo — click para configurar URL';}
+  // Remove old dynamic elements
+  el.querySelectorAll('.port,.port-label,.dev-body-name').forEach(p=>p.remove());
+  // Antenna body name
+  if(isAnt(dev)){
+    const bodyName=document.createElement('div');bodyName.className='dev-body-name';
+    bodyName.textContent=dev.label;bodyName.style.color=t.devText;
+    bodyName.style.top=(HDR_H+6)+'px';
+    bodyName.ondblclick=e=>{e.stopPropagation();openNE(dev);};
+    bodyName.style.pointerEvents='auto';bodyName.style.cursor='text';
+    el.appendChild(bodyName);
+  }
+  const pps=portPositions(dev);
+  pps.forEach((pp,idx)=>{
+    const conn=findConn(dev.id,idx);const pt=dev.portTypes[idx]||'eth';const ptc=PT_COLORS[pt]||PT_COLORS.eth;
+    const plbl=portTypeLabel(dev,idx);
+    const port=document.createElement('div');port.className='port';port.style.left=pp.x+'px';port.style.top=pp.y+'px';
+    port.style.background=conn?conn.color+'33':t.portBg;port.style.border=`1px solid ${conn?conn.color:ptc}`;
+    const num=document.createElement('span');num.className='pnum';num.textContent=plbl;num.style.color=conn?conn.color:ptc;
+    port.appendChild(num);
+    port.title=`${dev.portLabels[idx]?dev.portLabels[idx]+' — ':''}${plbl} (puerto global ${idx+1})`;
+    port.onclick=e=>{e.stopPropagation();handlePC(dev.id,idx);};port.ondblclick=e=>{e.stopPropagation();openPE(dev,idx);};
+    el.appendChild(port);
+    if(dev.portLabels[idx]){const lbl=document.createElement('div');lbl.className='port-label';lbl.style.left=(pp.x+PW/2)+'px';lbl.style.top=(pp.side==='top'?pp.y+PH+3:pp.y-14)+'px';lbl.textContent=dev.portLabels[idx];el.appendChild(lbl);}
+  });
+}
+function renderDevices(){const currentIds=new Set(devices.map(d=>d.id));for(const[id,el]of deviceElements){if(!currentIds.has(id)){el.remove();deviceElements.delete(id);}}devices.forEach(dev=>{let el=deviceElements.get(dev.id);if(!el){el=buildDeviceEl(dev);domEl.appendChild(el);deviceElements.set(dev.id,el);}updateDeviceEl(el,dev);});}
+function renderPositions(){devices.forEach(dev=>{const el=deviceElements.get(dev.id);if(el){el.style.left=dev.x+'px';el.style.top=dev.y+'px';}});renderSVG();}
 
-def add_notif(to_user, msg, details=None):
-    notifs = load_notifs()
-    notifs.append({
-        'to': to_user,
-        'msg': msg,
-        'details': details or {},
-        'timestamp': time.strftime('%Y-%m-%d %H:%M'),
-        'read': False,
-        'id': int(time.time() * 1000)
-    })
-    save_notifs(notifs)
+function renderSVG(){
+  const t=T();const BIG=100000;
+  let html=`<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.5" fill="${t.gridDot}"/></pattern></defs>`;
+  html+=`<rect x="-${BIG/2}" y="-${BIG/2}" width="${BIG}" height="${BIG}" fill="url(#grid)"/>`;
+  if(snapEnabled){html+=`<defs><pattern id="snapgrid" width="${GRID_SIZE}" height="${GRID_SIZE}" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="0.8" fill="${t.accent}" opacity="0.12"/></pattern></defs>`;html+=`<rect x="-${BIG/2}" y="-${BIG/2}" width="${BIG}" height="${BIG}" fill="url(#snapgrid)"/>`;}
+  connections.forEach((c,ci)=>{
+    const fd=devices.find(d=>d.id===c.from.devId),td=devices.find(d=>d.id===c.to.devId);if(!fd||!td)return;
+    const p1=portAbsInfo(fd,c.from.pIdx),p2=portAbsInfo(td,c.to.pIdx);
+    const path=routePath(p1.x,p1.y,p1.side,p2.x,p2.y,p2.side,c,ci);
+    const sel=selectedConn===c.id;
+    html+=`<path d="${path}" fill="none" stroke="transparent" stroke-width="14" class="conn-hit" data-cid="${c.id}"/>`;
+    const dash=c.wireless?' stroke-dasharray="8 5"':'';
+    html+=`<path d="${path}" fill="none" stroke="${c.color}" stroke-width="${sel?3:1.8}" opacity="${sel?1:0.7}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`;
+    html+=`<circle cx="${p1.x}" cy="${p1.y}" r="3.5" fill="${c.color}"/><circle cx="${p2.x}" cy="${p2.y}" r="3.5" fill="${c.color}"/>`;
+    if(c.label){
+      const mid=routeMidpoint(p1.x,p1.y,p1.side,p2.x,p2.y,p2.side,c,ci);
+      const lx=mid.x+(c.labelDx||0),ly=mid.y+(c.labelDy||0);const tw=c.label.length*6.5+14;
+      html+=`<rect x="${lx-tw/2}" y="${ly-9}" width="${tw}" height="18" rx="4" fill="${t.connLabel}" stroke="${c.color}" stroke-width="0.7" opacity="0.92" class="conn-label-bg" data-cid="${c.id}" style="cursor:move;pointer-events:all"/>`;
+      html+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" fill="${c.color}" font-size="10" font-weight="600" font-family="monospace" style="pointer-events:none">${esc(c.label)}</text>`;
+    }
+    if(sel&&getRouteMode(c)==='auto'){
+      const h=routeHandles(p1.x,p1.y,p1.side,p2.x,p2.y,p2.side,c,ci);const HS=7;
+      html+=`<rect x="${h.arm1.x-HS}" y="${h.arm1.y-HS}" width="${HS*2}" height="${HS*2}" rx="2" fill="${c.color}" opacity="0.55" class="route-handle" data-cid="${c.id}" data-handle="arm1" style="cursor:ns-resize;pointer-events:all"/>`;
+      html+=`<rect x="${h.channel.x-HS}" y="${h.channel.y-HS}" width="${HS*2}" height="${HS*2}" rx="7" fill="${c.color}" opacity="0.8" class="route-handle" data-cid="${c.id}" data-handle="channel" style="cursor:ew-resize;pointer-events:all"/>`;
+      html+=`<rect x="${h.arm2.x-HS}" y="${h.arm2.y-HS}" width="${HS*2}" height="${HS*2}" rx="2" fill="${c.color}" opacity="0.55" class="route-handle" data-cid="${c.id}" data-handle="arm2" style="cursor:ns-resize;pointer-events:all"/>`;
+    }
+    if(sel&&getRouteMode(c)==='L'){
+      const by=lBendY(p1.x,p1.y,p2.x,p2.y,c);const HS=7;
+      html+=`<rect x="${(p1.x+p2.x)/2-HS}" y="${by-HS}" width="${HS*2}" height="${HS*2}" rx="7" fill="${c.color}" opacity="0.8" class="route-handle" data-cid="${c.id}" data-handle="lbend" style="cursor:ns-resize;pointer-events:all"/>`;
+    }
+  });
+  svgEl.innerHTML=html;
+  svgEl.classList.toggle('editing',selectedConn!==null);
+  svgEl.querySelectorAll('.conn-hit').forEach(el=>{el.onclick=e=>{e.stopPropagation();selectedConn=parseInt(el.dataset.cid);const c=connections.find(c=>c.id===selectedConn);connLabelInput.value=c?c.label:'';$('conn-mode-select').value=getRouteMode(c);$('btn-wireless').classList.toggle('active',!!(c&&c.wireless));$('btn-wireless').style.color=(c&&c.wireless)?'var(--accent)':'';connEdit.classList.add('open');renderSVG();};});
+  svgEl.querySelectorAll('.conn-label-bg').forEach(el=>{el.onmousedown=e=>{e.stopPropagation();e.preventDefault();const cid=parseInt(el.dataset.cid);const c=connections.find(c=>c.id===cid);if(!c)return;pushUndo();draggingLabel=cid;const pos=s2c(e.clientX,e.clientY);labelDragStart={x:pos.x,y:pos.y,dx:c.labelDx||0,dy:c.labelDy||0};selectedConn=cid;connLabelInput.value=c.label||'';$('conn-mode-select').value=getRouteMode(c);connEdit.classList.add('open');};});
+  svgEl.querySelectorAll('.route-handle').forEach(el=>{el.onmousedown=e=>{
+    e.stopPropagation();e.preventDefault();const cid=parseInt(el.dataset.cid),handle=el.dataset.handle;
+    const c=connections.find(c=>c.id===cid);if(!c)return;pushUndo();
+    const pos=s2c(e.clientX,e.clientY);
+    const fd=devices.find(d=>d.id===c.from.devId),td=devices.find(d=>d.id===c.to.devId);if(!fd||!td)return;
+    const p1=portAbsInfo(fd,c.from.pIdx),p2=portAbsInfo(td,c.to.pIdx);
+    const ci=connections.indexOf(c);
+    if(handle==='lbend'){
+      const startVal=lBendY(p1.x,p1.y,p2.x,p2.y,c);
+      draggingHandle={connId:cid,handle,startVal,startX:pos.x,startY:pos.y,s1:p1.side,s2:p2.side,y1:p1.y,y2:p2.y};
+    } else {
+      const rc=routeCalc(p1.x,p1.y,p1.side,p2.x,p2.y,p2.side,c,ci);
+      let startVal;if(handle==='channel')startVal=rc.midX;else if(handle==='arm1')startVal=rc.ey1;else startVal=rc.ey2;
+      draggingHandle={connId:cid,handle,startVal,startX:pos.x,startY:pos.y,s1:p1.side,s2:p2.side,y1:p1.y,y2:p2.y};
+    }
+  };});
+}
 
-def init_db():
-    if not os.path.exists(DB_FILE):
-        users = {
-            DEFAULT_ADMIN: {
-                'password': hash_pass(DEFAULT_PASS),
-                'role': 'admin',
-                'created': time.strftime('%Y-%m-%d %H:%M')
-            }
-        }
-        save_users(users)
-        print(f'  Usuario creado: {DEFAULT_ADMIN} / {DEFAULT_PASS}')
+function handlePC(devId,pIdx){  if(!connectingFrom){connectingFrom={devId,pIdx};connIndicator.style.display='block';}
+  else{
+    if(connectingFrom.devId===devId&&connectingFrom.pIdx===pIdx){connectingFrom=null;connIndicator.style.display='none';rmCP();return;}
+    const exists=connections.find(c=>(c.from.devId===connectingFrom.devId&&c.from.pIdx===connectingFrom.pIdx&&c.to.devId===devId&&c.to.pIdx===pIdx)||(c.to.devId===connectingFrom.devId&&c.to.pIdx===connectingFrom.pIdx&&c.from.devId===devId&&c.from.pIdx===pIdx));
+    if(!exists){pushUndo();const colors=cc();connections.push({id:Date.now(),from:{devId:connectingFrom.devId,pIdx:connectingFrom.pIdx},to:{devId,pIdx},color:colors[colorIdx%colors.length],label:'',labelDx:0,labelDy:0,routeMidX:null,routeArm1:null,routeArm2:null,routeMode:'auto',flipArm1:false,flipArm2:false,routeLBendY:null,wireless:false});colorIdx++;}
+    connectingFrom=null;connIndicator.style.display='none';rmCP();render();
+  }
+}
+function renderCP(){
+  rmCP();if(!connectingFrom)return;const dev=devices.find(d=>d.id===connectingFrom.devId);if(!dev)return;
+  const p=portAbsInfo(dev,connectingFrom.pIdx);const m=s2c(mouseX,mouseY);
+  const path=routePath(p.x,p.y,p.side,m.x,m.y,m.y<p.y?'bottom':'top',null,0);
+  const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+  el.setAttribute('d',path);el.setAttribute('fill','none');el.setAttribute('stroke',T().accent);
+  el.setAttribute('stroke-width','2');el.setAttribute('stroke-dasharray','8 5');el.setAttribute('opacity','0.7');
+  el.setAttribute('stroke-linejoin','round');el.id='conn-preview';svgEl.appendChild(el);
+}
+function rmCP(){const el=$('conn-preview');if(el)el.remove();}
+function openPE(dev,idx){editingPort={devId:dev.id,pIdx:idx};portEditInput.value=dev.portLabels[idx]||'';const abs=portAbsCenter(dev,idx);const r=canvasWrap.getBoundingClientRect();portEditor.style.left=(r.left+panX+abs.x*zoom-80)+'px';portEditor.style.top=(r.top+panY+abs.y*zoom+24)+'px';portEditor.classList.add('open');setTimeout(()=>portEditInput.focus(),50);}
+function openNE(dev){editingName=dev.id;nameEditInput.value=dev.label;const{w}=devSize(dev);const r=canvasWrap.getBoundingClientRect();nameEditor.style.left=(r.left+panX+(dev.x+w/2)*zoom-110)+'px';nameEditor.style.top=(r.top+panY+dev.y*zoom-10)+'px';nameEditor.classList.add('open');setTimeout(()=>nameEditInput.focus(),50);}
 
-# ==================== AUTH ====================
-def login_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'user' not in session:
-            if request.path.startswith('/api/'):
-                return jsonify({'error': 'No autenticado'}), 401
-            return redirect('/login')
-        return f(*args, **kwargs)
-    return decorated
+// ==================== EXPORT ====================
+function buildExportSVG(){
+  const meta=getMeta();const t=T();
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  devices.forEach(d=>{const{w,h}=devSize(d);minX=Math.min(minX,d.x-80);minY=Math.min(minY,d.y-80);maxX=Math.max(maxX,d.x+w+80);maxY=Math.max(maxY,d.y+h+80);});
+  // Include meta box in bounds
+  if(meta.nodo||meta.editor){minX=Math.min(minX,metaPos.x-20);minY=Math.min(minY,metaPos.y-20);maxX=Math.max(maxX,metaPos.x+metaSize.w+20);maxY=Math.max(maxY,metaPos.y+metaSize.h+20);}
+  connections.forEach((c,ci)=>{const fd=devices.find(d=>d.id===c.from.devId),td=devices.find(d=>d.id===c.to.devId);if(!fd||!td)return;const p1=portAbsInfo(fd,c.from.pIdx),p2=portAbsInfo(td,c.to.pIdx);const rc=routeCalc(p1.x,p1.y,p1.side,p2.x,p2.y,p2.side,c,ci);minX=Math.min(minX,rc.midX-30);maxX=Math.max(maxX,rc.midX+30);minY=Math.min(minY,Math.min(rc.ey1,rc.ey2)-20);maxY=Math.max(maxY,Math.max(rc.ey1,rc.ey2)+20);});
+  const mbW=metaSize.w,mbH=metaSize.h,pad=50;
+  const cW=Math.max(maxX-minX+pad*2,400);const cH=Math.max(maxY-minY+pad*2,200);
+  const offX=-minX+pad,offY=-minY+pad;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${cW}" height="${cH}" style="background:${t.bg}"><style>text{font-family:'Courier New',monospace;}a{cursor:pointer;}</style>`;
+  for(let gx=0;gx<cW;gx+=40)for(let gy=0;gy<cH;gy+=40)svg+=`<circle cx="${gx}" cy="${gy}" r="0.5" fill="${t.gridDot}"/>`;
+  if(meta.nodo||meta.editor){const mx=metaPos.x+offX,my=metaPos.y+offY,sc=mbW/300;svg+=`<rect x="${mx}" y="${my}" width="${mbW}" height="${mbH}" rx="6" fill="${t.devBg}" stroke="${t.line}"/>`;if(meta.nodo)svg+=`<text x="${mx+14*sc}" y="${my+22*sc}" fill="${t.accent}" font-size="${Math.round(15*sc)}" font-weight="bold">${esc(meta.nodo)}</text>`;svg+=`<text x="${mx+14*sc}" y="${my+42*sc}" fill="${t.textDim}" font-size="${Math.round(11*sc)}">ACTUALIZADO AL ${esc(meta.fecha||todayStr())}</text>`;if(meta.editor)svg+=`<text x="${mx+14*sc}" y="${my+58*sc}" fill="${t.textDim}" font-size="${Math.round(11*sc)}">EDITOR: ${esc(meta.editor.toUpperCase())}</text>`;}
+  connections.forEach((c,ci)=>{
+    const fd=devices.find(d=>d.id===c.from.devId),td=devices.find(d=>d.id===c.to.devId);if(!fd||!td)return;
+    const p1=portAbsInfo(fd,c.from.pIdx),p2=portAbsInfo(td,c.to.pIdx);
+    const path=routePath(p1.x+offX,p1.y+offY,p1.side,p2.x+offX,p2.y+offY,p2.side,{routeMidX:c.routeMidX!=null?c.routeMidX+offX:null,routeArm1:c.routeArm1,routeArm2:c.routeArm2,routeMode:c.routeMode,flipArm1:c.flipArm1,flipArm2:c.flipArm2,routeLBendY:c.routeLBendY!=null?c.routeLBendY+offY:null},ci);
+    svg+=`<path d="${path}" fill="none" stroke="${c.color}" stroke-width="1.8" opacity="0.8" stroke-linejoin="round"${c.wireless?' stroke-dasharray="8 5"':''}/>`;
+    svg+=`<circle cx="${p1.x+offX}" cy="${p1.y+offY}" r="3.5" fill="${c.color}"/><circle cx="${p2.x+offX}" cy="${p2.y+offY}" r="3.5" fill="${c.color}"/>`;
+    if(c.label){const mid=routeMidpoint(p1.x+offX,p1.y+offY,p1.side,p2.x+offX,p2.y+offY,p2.side,{routeMidX:c.routeMidX!=null?c.routeMidX+offX:null,routeArm1:c.routeArm1,routeArm2:c.routeArm2,routeMode:c.routeMode,flipArm1:c.flipArm1,flipArm2:c.flipArm2,routeLBendY:c.routeLBendY!=null?c.routeLBendY+offY:null},ci);const lx=mid.x+(c.labelDx||0),ly=mid.y+(c.labelDy||0);const tw=c.label.length*6.5+14;svg+=`<rect x="${lx-tw/2}" y="${ly-9}" width="${tw}" height="18" rx="4" fill="${t.connLabel}" stroke="${c.color}" stroke-width="0.7" opacity="0.92"/>`;svg+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" fill="${c.color}" font-size="10" font-weight="600">${esc(c.label)}</text>`;}
+  });
+  devices.forEach(dev=>{
+    const{w,h}=devSize(dev);const dx=dev.x+offX,dy=dev.y+offY;const dt=dts(dev.type);const bdg=BADGES[dev.type]||'SW';
+    svg+=`<rect x="${dx}" y="${dy}" width="${w}" height="${h}" rx="6" fill="${t.devBg}" stroke="${dt.border}"/>`;
+    svg+=`<rect x="${dx}" y="${dy}" width="${w}" height="${HDR_H}" rx="6" fill="${dt.hdr}"/>`;svg+=`<rect x="${dx}" y="${dy+26}" width="${w}" height="8" fill="${dt.hdr}"/>`;
+    svg+=`<line x1="${dx}" y1="${dy+HDR_H}" x2="${dx+w}" y2="${dy+HDR_H}" stroke="${t.line}"/>`;
+    svg+=`<rect x="${dx+8}" y="${dy+7}" width="${bdg.length*8+10}" height="18" rx="3" fill="${dt.badgeBg}" stroke="${dt.badgeC}44"/>`;
+    svg+=`<text x="${dx+12}" y="${dy+20}" fill="${dt.badgeC}" font-size="10" font-weight="bold">${bdg}</text>`;
+    if(isAnt(dev)){
+      // Antenna: name centered in body
+      svg+=`<text x="${dx+w/2}" y="${dy+HDR_H+20}" text-anchor="middle" fill="${t.devText}" font-size="12" font-weight="bold">${esc(dev.label)}</text>`;
+    } else {
+      svg+=`<text x="${dx+8+bdg.length*8+16}" y="${dy+21}" fill="${t.devText}" font-size="13" font-weight="bold">${esc(dev.label)}</text>`;
+    }
+    portPositions(dev).forEach((pp,idx)=>{const conn=findConn(dev.id,idx);const pt=dev.portTypes[idx]||'eth';const ptc=PT_COLORS[pt];const plbl=portTypeLabel(dev,idx);const px=dx+pp.x,py=dy+pp.y;svg+=`<rect x="${px}" y="${py}" width="${PW}" height="${PH}" rx="3" fill="${conn?conn.color+'33':t.portBg}" stroke="${conn?conn.color:ptc}"/>`;svg+=`<text x="${px+PW/2}" y="${py+12}" text-anchor="middle" fill="${conn?conn.color:ptc}" font-size="8" font-weight="bold" letter-spacing="0.2">${plbl}</text>`;if(dev.portLabels[idx]){const ly=pp.side==='top'?py+PH+11:py-4;svg+=`<text x="${px+PW/2}" y="${ly}" text-anchor="middle" fill="${t.textDim}" font-size="9">${esc(dev.portLabels[idx])}</text>`;}});
+    // B/M link badges in header
+    const bmX=dx+w-44,bmY2=dy+8;
+    if(dev.urlBackup){svg+=`<a href="${esc(dev.urlBackup)}" target="_blank"><rect x="${bmX}" y="${bmY2}" width="18" height="14" rx="2" fill="#3b82f6" stroke="#3b82f644"/><text x="${bmX+9}" y="${bmY2+10}" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">B</text></a>`;}
+    else{svg+=`<rect x="${bmX}" y="${bmY2}" width="18" height="14" rx="2" fill="#3b82f620" stroke="#3b82f644"/><text x="${bmX+9}" y="${bmY2+10}" text-anchor="middle" fill="#3b82f6" font-size="8" font-weight="bold">B</text>`;}
+    if(dev.urlMonitoreo){svg+=`<a href="${esc(dev.urlMonitoreo)}" target="_blank"><rect x="${bmX+20}" y="${bmY2}" width="18" height="14" rx="2" fill="#f59e0b" stroke="#f59e0b44"/><text x="${bmX+29}" y="${bmY2+10}" text-anchor="middle" fill="#000" font-size="8" font-weight="bold">M</text></a>`;}
+    else{svg+=`<rect x="${bmX+20}" y="${bmY2}" width="18" height="14" rx="2" fill="#f59e0b20" stroke="#f59e0b44"/><text x="${bmX+29}" y="${bmY2+10}" text-anchor="middle" fill="#f59e0b" font-size="8" font-weight="bold">M</text>`;}
+  });
+  svg+=`</svg>`;return{svg,cW,cH,meta};
+}
+function exportFilename(ext){const meta=getMeta();const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase();return`${fn}_${(meta.fecha||todayStr()).replace(/\s+/g,'_')}.${ext}`;}
+$('btn-export').onclick=()=>{if(!devices.length){alert('Agregá al menos un equipo antes de exportar.');return;}const{svg,cW,cH}=buildExportSVG();const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const sc=2,canvas=document.createElement('canvas');canvas.width=cW*sc;canvas.height=cH*sc;const ctx=canvas.getContext('2d');ctx.scale(sc,sc);ctx.drawImage(img,0,0);URL.revokeObjectURL(url);canvas.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=exportFilename('png');document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);},'image/png');};img.src=url;};
+$('btn-export-pdf').onclick=()=>{if(!devices.length){alert('Agregá al menos un equipo antes de exportar.');return;}const{svg,cW,cH}=buildExportSVG();const t=T();const win=window.open('','_blank','width='+Math.min(cW+40,1400)+',height='+Math.min(cH+100,900));if(!win){alert('Habilitá popups para exportar PDF.');return;}const title=exportFilename('pdf').replace('.pdf','');win.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><style>@page{size:${cW}px ${cH}px;margin:0}*{margin:0;padding:0}body{background:${t.bg};display:flex;flex-direction:column;align-items:center;font-family:monospace}.toolbar{padding:12px 20px;display:flex;gap:12px;align-items:center;background:${t.toolbar};width:100%;border-bottom:1px solid ${t.line}}.toolbar span{color:${t.textDim};font-size:13px}.toolbar button{background:${t.accent};color:${t.bg};border:none;border-radius:4px;padding:8px 20px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}.toolbar button:hover{filter:brightness(1.1)}.toolbar button.sec{background:${t.btn};color:${t.textDim};border:1px solid ${t.line}}svg{display:block;margin:20px auto}@media print{.toolbar{display:none!important}body{background:${t.bg}}svg{margin:0}}</style></head><body><div class="toolbar"><span>Vista previa — ${esc(title)}</span><button onclick="window.print()">Imprimir / Guardar PDF</button><button class="sec" onclick="window.close()">Cerrar</button></div>${svg}</body></html>`);win.document.close();};
 
-def admin_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if 'user' not in session:
-            return jsonify({'error': 'No autenticado'}), 401
-        users = load_users()
-        user = users.get(session['user'], {})
-        if user.get('role') != 'admin':
-            return jsonify({'error': 'No autorizado'}), 403
-        return f(*args, **kwargs)
-    return decorated
+// ==================== B&W EXPORT ====================
+function hexToGray(hex){
+  hex=hex.replace('#','');
+  if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  if(hex.length===8)hex=hex.slice(0,6); // strip alpha
+  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  const gray=Math.round(r*0.299+g*0.587+b*0.114);
+  const h=gray.toString(16).padStart(2,'0');
+  return'#'+h+h+h;
+}
+function svgToGrayscale(svgStr){
+  let s=svgStr.replace(/#[0-9a-fA-F]{3,8}/g,match=>{
+    const raw=match.replace('#','');
+    if(raw.length===8){return hexToGray('#'+raw.slice(0,6))+raw.slice(6);}
+    return hexToGray(match);
+  });
+  // Force white background for print
+  s=s.replace(/style="background:[^"]*"/,'style="background:#ffffff"');
+  return s;
+}
+$('btn-export-bw').onclick=()=>{
+  if(!devices.length){alert('Agregá al menos un equipo antes de exportar.');return;}
+  const{svg,cW,cH}=buildExportSVG();
+  const graySvg=svgToGrayscale(svg);
+  const win=window.open('','_blank','width='+Math.min(cW+40,1400)+',height='+Math.min(cH+100,900));
+  if(!win){alert('Habilitá popups para exportar PDF.');return;}
+  const title=exportFilename('pdf').replace('.pdf','_BN');
+  win.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><style>
+    @page{size:${cW}px ${cH}px;margin:0}*{margin:0;padding:0}
+    body{background:#fff;display:flex;flex-direction:column;align-items:center;font-family:monospace}
+    .toolbar{padding:12px 20px;display:flex;gap:12px;align-items:center;background:#f5f5f5;width:100%;border-bottom:1px solid #ddd}
+    .toolbar span{color:#555;font-size:13px}
+    .toolbar button{background:#333;color:#fff;border:none;border-radius:4px;padding:8px 20px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
+    .toolbar button:hover{filter:brightness(1.2)}
+    .toolbar button.sec{background:#eee;color:#555;border:1px solid #ccc}
+    svg{display:block;margin:20px auto}
+    @media print{.toolbar{display:none!important}body{background:#fff}svg{margin:0}}
+  </style></head><body>
+    <div class="toolbar">
+      <span>Vista previa B&N — ${esc(title)}</span>
+      <button onclick="window.print()">Imprimir / Guardar PDF</button>
+      <button class="sec" onclick="window.close()">Cerrar</button>
+    </div>
+    ${graySvg}
+  </body></html>`);
+  win.document.close();
+};
 
-# ==================== LOGIN ====================
-@app.route('/login')
-def login_page():
-    if 'user' in session:
-        return redirect('/')
-    return send_from_directory('.', 'login.html')
+// ==================== SAVE / LOAD ====================
+const fileLoad=$('file-load');
+$('btn-save').onclick=()=>{const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};const json=JSON.stringify(state,null,2);const blob=new Blob([json],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase();a.download=`${fn}_${(meta.fecha||todayStr()).replace(/\s+/g,'_')}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);};
+// Publicar al servidor
+$('btn-publish').onclick=async()=>{
+  if(!devices.length){alert('Agregá al menos un equipo.');return;}
+  const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};
+  const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase()+'_'+(meta.fecha||todayStr()).replace(/\s+/g,'_')+'.json';
+  try{
+    const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:fn,diagram:state})});
+    const d=await r.json();
+    if(d.ok){
+      if(d.status==='saved') alert('✓ Diagrama publicado en el servidor.');
+      else if(d.status==='pending') alert('✓ Enviado para aprobación del administrador.');
+    } else alert('Error: '+(d.error||'desconocido'));
+  }catch(e){alert('Error de conexión: '+e.message);}
+};
+// Pendientes
+$('btn-pending').onclick=()=>{togglePanel('panel-pending');loadPending();};
+$('btn-notif').onclick=()=>{togglePanel('panel-notif');loadNotifs();};
+async function loadPending(){
+  try{const r=await fetch('/api/pending');if(!r.ok)return;const list=await r.json();
+  const el=$('pending-list');el.innerHTML='';$('pending-empty').style.display=list.length?'none':'block';
+  list.forEach(p=>{
+    const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line)';
+    row.innerHTML=`<div><div style="font-weight:600;color:var(--text);font-size:13px">${p.nodo||p.filename}</div><div style="font-size:10px;color:var(--text-mute);margin-top:2px">Por <span style="color:var(--text-dim)">${p.user}</span> · ${p.timestamp} · ${p.devices} equipos · ${p.connections} links</div></div><div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap"><button class="tb-btn green" style="font-size:10px;padding:3px 10px" onclick="approvePending('${p.id}')">✓ Aprobar</button><button class="tb-btn red" style="font-size:10px;padding:3px 10px" onclick="openRejectModal('${p.id}','${(p.nodo||p.filename).replace(/'/g,"\\'")}')">✕ Rechazar</button><button class="tb-btn gray" style="font-size:10px;padding:3px 10px" onclick="previewPending('${p.id}')">👁 Ver</button><button class="tb-btn gray" style="font-size:10px;padding:3px 10px" onclick="showDiff('${p.id}')">⇄ Cambios</button></div>`;
+    el.appendChild(row);
+  });
+  updPendingCount(list.length);
+  }catch(e){}
+}
+async function approvePending(id){if(!confirm('¿Aprobar?'))return;const r=await fetch('/api/pending/'+id+'/approve',{method:'POST'});const d=await r.json();if(d.ok)loadPending();else alert(d.error);}
+function previewPending(id){window.open('/viewer.html?pending='+id,'_blank');}
+function updPendingCount(n){const b=$('pending-count');b.textContent=n;b.style.display=n>0?'inline':'none';}
+// Reject modal
+let rejectingId=null;
+const rejectModal=$('reject-modal'),rejectReason=$('reject-reason'),rejectCounter=$('reject-counter');
+rejectReason.oninput=()=>{const left=300-rejectReason.value.length;rejectCounter.textContent=left+' caracteres disponibles';rejectCounter.style.color=left<30?'#f87171':'var(--text-mute)';};
+function openRejectModal(id,name){rejectingId=id;rejectReason.value='';rejectCounter.textContent='300 caracteres disponibles';$('reject-info').textContent='Diagrama: '+name;rejectModal.style.display='flex';}
+function closeRejectModal(){rejectingId=null;rejectModal.style.display='none';}
+$('reject-confirm-btn').onclick=async()=>{
+  if(!rejectingId)return;
+  const reason=rejectReason.value.trim();
+  if(!reason){alert('Escribí un motivo');return;}
+  const r=await fetch('/api/pending/'+rejectingId+'/reject',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
+  const d=await r.json();if(d.ok){closeRejectModal();loadPending();}else alert(d.error);
+};
+rejectModal.onclick=e=>{if(e.target===rejectModal)closeRejectModal();};
+// Diff modal
+const diffModal=$('diff-modal'),diffContent=$('diff-content');
+function closeDiffModal(){diffModal.style.display='none';}
+diffModal.onclick=e=>{if(e.target===diffModal)closeDiffModal();};
+async function showDiff(id){
+  diffContent.innerHTML='<span style="color:var(--text-mute)">Comparando...</span>';diffModal.style.display='flex';
+  try{
+    const r=await fetch('/api/pending/'+id+'/diff');const d=await r.json();
+    if(d.is_new){diffContent.innerHTML='<div style="color:var(--green)">📄 Diagrama nuevo — no existe versión anterior para comparar.</div>';return;}
+    const c=d.changes;let html='';
+    if(c.total_changes===0){html='<div style="color:var(--text-mute)">Sin cambios detectados (puede haber cambios en posiciones).</div>';}
+    else{
+      html+=`<div style="margin-bottom:8px;color:var(--text-dim);font-weight:600">${c.total_changes} cambio${c.total_changes>1?'s':''} detectado${c.total_changes>1?'s':''}:</div>`;
+      if(c.added_devices.length) html+=`<div style="color:#34d399">+ Equipos agregados: ${c.added_devices.join(', ')}</div>`;
+      if(c.removed_devices.length) html+=`<div style="color:#f87171">− Equipos eliminados: ${c.removed_devices.join(', ')}</div>`;
+      c.modified_devices.forEach(m=>{html+=`<div style="color:#fbbf24">✎ ${m.label}: ${m.changes.join(', ')}</div>`;});
+      if(c.added_connections) html+=`<div style="color:#34d399">+ ${c.added_connections} conexion${c.added_connections>1?'es':''} nueva${c.added_connections>1?'s':''}</div>`;
+      if(c.removed_connections) html+=`<div style="color:#f87171">− ${c.removed_connections} conexion${c.removed_connections>1?'es':''} eliminada${c.removed_connections>1?'s':''}</div>`;
+      if(c.modified_connections) html+=`<div style="color:#fbbf24">✎ ${c.modified_connections} conexion${c.modified_connections>1?'es':''} modificada${c.modified_connections>1?'s':''}</div>`;
+      if(c.meta_changes.length) html+='<div style="margin-top:6px;color:var(--text-dim)">Info nodo:</div>'+c.meta_changes.map(m=>`<div style="color:#fbbf24;padding-left:8px">· ${m}</div>`).join('');
+    }
+    diffContent.innerHTML=html;
+  }catch(e){diffContent.innerHTML='<span style="color:#f87171">Error: '+e.message+'</span>';}
+}
+// Notifications
+async function loadNotifs(){
+  try{const r=await fetch('/api/notifications');if(!r.ok)return;const list=await r.json();
+  const el=$('notif-list');el.innerHTML='';$('notif-empty').style.display=list.length?'none':'block';
+  list.forEach(n=>{
+    const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line);'+(n.read?'opacity:.5':'');
+    let icon=n.msg.includes('rechazado')?'❌':'✅';
+    let reasonHtml='';
+    if(n.details&&n.details.reason) reasonHtml=`<div style="margin-top:4px;padding:6px 10px;background:var(--btn);border-radius:6px;border-left:3px solid #f87171;font-size:11px;color:var(--text)">Motivo: ${n.details.reason}</div>`;
+    row.innerHTML=`<div style="font-size:12px;color:var(--text)">${icon} ${n.msg}</div><div style="font-size:10px;color:var(--text-mute);margin-top:2px">${n.timestamp}</div>${reasonHtml}`;
+    el.appendChild(row);
+  });
+  // Mark as read
+  fetch('/api/notifications/read',{method:'POST'});
+  updNotifCount(0);
+  }catch(e){}
+}
+function updNotifCount(n){const b=$('notif-count');b.textContent=n;b.style.display=n>0?'inline':'none';}
+function checkNotifs(){fetch('/api/notifications/count').then(r=>r.json()).then(d=>updNotifCount(d.count)).catch(()=>{});}
+$('btn-load').onclick=()=>fileLoad.click();
+fileLoad.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{
+  const s=JSON.parse(ev.target.result);if(!s.devices||!s.connections){alert('Archivo no válido.');return;}
+  deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());undoStack.length=0;redoStack.length=0;updUndoBtns();
+  devices=(s.devices||[]).map(d=>{if(!d.portTypes){const n=d.ports||1;const pts=[];for(let i=0;i<n;i++)pts.push('eth');return{...d,portTypes:pts,cw:d.cw||0,ch:d.ch||0,urlBackup:d.urlBackup||'',urlMonitoreo:d.urlMonitoreo||''};}return{...d,cw:d.cw||0,ch:d.ch||0,urlBackup:d.urlBackup||'',urlMonitoreo:d.urlMonitoreo||''};});
+  connections=(s.connections||[]).map(c=>({...c,labelDx:c.labelDx||0,labelDy:c.labelDy||0,routeMidX:c.routeMidX!=null?c.routeMidX:null,routeArm1:c.routeArm1!=null?c.routeArm1:null,routeArm2:c.routeArm2!=null?c.routeArm2:null,routeMode:c.routeMode||'auto',flipArm1:!!c.flipArm1,flipArm2:!!c.flipArm2,routeLBendY:c.routeLBendY!=null?c.routeLBendY:null,wireless:!!c.wireless}));
+  nextId=s.nextId||devices.length+1;colorIdx=s.colorIdx||0;
+  if(s.zoom)zoom=s.zoom;if(s.panX!=null)panX=s.panX;if(s.panY!=null)panY=s.panY;
+  if(s.metaPos)metaPos={x:s.metaPos.x||16,y:s.metaPos.y||16};
+  if(s.metaSize)metaSize={w:s.metaSize.w||300,h:s.metaSize.h||80};
+  if(s.meta){metaNodo.value=s.meta.nodo||'';metaEditor.value=s.meta.editor||'';metaFecha.value=s.meta.fecha||todayStr();metaLinkLabel.value=s.meta.linkLabel||'';metaLinkUrl.value=s.meta.linkUrl||'';}
+  if(s.theme){currentTheme=s.theme;applyTheme();}applyTx();render();updMeta();
+}catch(err){alert('Error al leer: '+err.message);}};reader.readAsText(file);fileLoad.value='';};
 
-@app.route('/api/login', methods=['POST'])
-def api_login():
-    data = request.get_json(silent=True) or {}
-    user = data.get('user', '').strip()
-    password = data.get('pass', '')
-    users = load_users()
-    u = users.get(user)
-    if not u or u['password'] != hash_pass(password):
-        return jsonify({'ok': False, 'error': 'Usuario o contraseña incorrectos'}), 401
-    session.permanent = True
-    session['user'] = user
-    session['role'] = u.get('role', 'viewer')
-    return jsonify({'ok': True, 'user': user, 'role': u.get('role')})
-
-@app.route('/api/logout', methods=['POST'])
-def api_logout():
-    session.clear()
-    return jsonify({'ok': True})
-
-@app.route('/api/me')
-@login_required
-def api_me():
-    users = load_users()
-    u = users.get(session['user'], {})
-    return jsonify({'user': session['user'], 'role': u.get('role', 'viewer')})
-
-# ==================== GESTIÓN DE USUARIOS ====================
-@app.route('/api/users', methods=['GET'])
-@admin_required
-def api_users_list():
-    users = load_users()
-    return jsonify([{'user': n, 'role': d.get('role', 'viewer'), 'created': d.get('created', '')} for n, d in users.items()])
-
-@app.route('/api/users', methods=['POST'])
-@admin_required
-def api_users_create():
-    data = request.get_json(silent=True) or {}
-    user = data.get('user', '').strip().lower()
-    password = data.get('pass', '')
-    role = data.get('role', 'viewer')
-    if not user or not password:
-        return jsonify({'ok': False, 'error': 'Usuario y contraseña requeridos'}), 400
-    if len(password) < 4:
-        return jsonify({'ok': False, 'error': 'Contraseña mínimo 4 caracteres'}), 400
-    if role not in ('admin', 'editor', 'viewer'):
-        role = 'viewer'
-    users = load_users()
-    if user in users:
-        return jsonify({'ok': False, 'error': 'El usuario ya existe'}), 409
-    users[user] = {'password': hash_pass(password), 'role': role, 'created': time.strftime('%Y-%m-%d %H:%M')}
-    save_users(users)
-    return jsonify({'ok': True})
-
-@app.route('/api/users/<username>', methods=['DELETE'])
-@admin_required
-def api_users_delete(username):
-    if username == session['user']:
-        return jsonify({'ok': False, 'error': 'No podés eliminarte a vos mismo'}), 400
-    users = load_users()
-    if username not in users:
-        return jsonify({'ok': False, 'error': 'Usuario no encontrado'}), 404
-    del users[username]
-    save_users(users)
-    return jsonify({'ok': True})
-
-@app.route('/api/users/<username>/password', methods=['PUT'])
-@admin_required
-def api_users_password(username):
-    data = request.get_json(silent=True) or {}
-    password = data.get('pass', '')
-    if len(password) < 4:
-        return jsonify({'ok': False, 'error': 'Contraseña mínimo 4 caracteres'}), 400
-    users = load_users()
-    if username not in users:
-        return jsonify({'ok': False, 'error': 'Usuario no encontrado'}), 404
-    users[username]['password'] = hash_pass(password)
-    save_users(users)
-    return jsonify({'ok': True})
-
-# ==================== PÁGINAS PROTEGIDAS ====================
-
-@app.route('/')
-@login_required
-def serve_index():
-    return send_from_directory('.', 'index.html')
-
-@app.route('/admin.html')
-@login_required
-def serve_admin():
-    users = load_users()
-    u = users.get(session['user'], {})
-    if u.get('role') not in ('admin', 'editor'):
-        return redirect('/')
-    return send_from_directory('.', 'admin.html')
-
-@app.route('/viewer.html')
-@login_required
-def serve_viewer():
-    return send_from_directory('.', 'viewer.html')
-
-@app.route('/nodos/<path:filename>')
-@login_required
-def serve_nodo(filename):
-    return send_from_directory(NODOS_DIR, filename)
-
-@app.route('/nodos/')
-@login_required
-def serve_nodos_dir():
-    files = [f for f in os.listdir(NODOS_DIR) if f.endswith('.json')] if os.path.isdir(NODOS_DIR) else []
-    links = ''.join(f'<a href="{f}">{f}</a><br>' for f in sorted(files))
-    return f'<html><body>{links}</body></html>'
-
-# ==================== GUARDAR DIAGRAMAS ====================
-@app.route('/api/save', methods=['POST'])
-@login_required
-def api_save():
-    """Admin guarda directo. Editor guarda como pendiente."""
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({'ok': False, 'error': 'Sin datos'}), 400
-    filename = data.get('filename', '').strip()
-    diagram = data.get('diagram')
-    if not filename or not diagram:
-        return jsonify({'ok': False, 'error': 'Falta filename o diagram'}), 400
-    if not filename.endswith('.json'):
-        filename += '.json'
-
-    users = load_users()
-    role = users.get(session['user'], {}).get('role', 'viewer')
-
-    if role == 'admin':
-        # Admin guarda directo en nodos/
-        with open(os.path.join(NODOS_DIR, filename), 'w') as f:
-            json.dump(diagram, f, indent=2)
-        return jsonify({'ok': True, 'status': 'saved', 'msg': 'Guardado en nodos/'})
-    elif role == 'editor':
-        # Editor guarda como pendiente
-        os.makedirs(PENDING_DIR, exist_ok=True)
-        pending_name = f"{int(time.time())}_{session['user']}_{filename}"
-        pending_data = {
-            'user': session['user'],
-            'filename': filename,
-            'timestamp': time.strftime('%Y-%m-%d %H:%M'),
-            'diagram': diagram
-        }
-        with open(os.path.join(PENDING_DIR, pending_name), 'w') as f:
-            json.dump(pending_data, f, indent=2)
-        return jsonify({'ok': True, 'status': 'pending', 'msg': 'Enviado para aprobación'})
-    else:
-        return jsonify({'ok': False, 'error': 'Sin permisos'}), 403
-
-# ==================== PENDIENTES (solo admin) ====================
-@app.route('/api/pending', methods=['GET'])
-@admin_required
-def api_pending_list():
-    os.makedirs(PENDING_DIR, exist_ok=True)
-    result = []
-    for f in sorted(os.listdir(PENDING_DIR)):
-        if not f.endswith('.json'):
-            continue
-        try:
-            with open(os.path.join(PENDING_DIR, f)) as fh:
-                data = json.load(fh)
-            nodo_name = ''
-            if data.get('diagram', {}).get('meta', {}).get('nodo'):
-                nodo_name = data['diagram']['meta']['nodo']
-            result.append({
-                'id': f,
-                'user': data.get('user', ''),
-                'filename': data.get('filename', ''),
-                'nodo': nodo_name,
-                'timestamp': data.get('timestamp', ''),
-                'devices': len(data.get('diagram', {}).get('devices', [])),
-                'connections': len(data.get('diagram', {}).get('connections', []))
-            })
-        except Exception:
-            pass
-    return jsonify(result)
-
-@app.route('/api/pending/<pid>/approve', methods=['POST'])
-@admin_required
-def api_pending_approve(pid):
-    path = os.path.join(PENDING_DIR, pid)
-    if not os.path.exists(path):
-        return jsonify({'ok': False, 'error': 'No encontrado'}), 404
-    with open(path) as f:
-        data = json.load(f)
-    filename = data.get('filename', 'diagrama.json')
-    with open(os.path.join(NODOS_DIR, filename), 'w') as f:
-        json.dump(data['diagram'], f, indent=2)
-    nodo_name = data.get('diagram', {}).get('meta', {}).get('nodo', filename)
-    add_notif(
-        to_user=data.get('user', ''),
-        msg=f'Tu diagrama "{nodo_name}" fue aprobado por {session["user"]}',
-        details={'approved_by': session['user'], 'filename': filename, 'nodo': nodo_name}
-    )
-    os.remove(path)
-    return jsonify({'ok': True, 'msg': f'{filename} aprobado y guardado'})
-
-@app.route('/api/pending/<pid>/reject', methods=['POST'])
-@admin_required
-def api_pending_reject(pid):
-    path = os.path.join(PENDING_DIR, pid)
-    if not os.path.exists(path):
-        return jsonify({'ok': False, 'error': 'No encontrado'}), 404
-    data = request.get_json(silent=True) or {}
-    reason = data.get('reason', '').strip()[:300]
-    with open(path) as f:
-        pending = json.load(f)
-    nodo_name = pending.get('diagram', {}).get('meta', {}).get('nodo', pending.get('filename', ''))
-    add_notif(
-        to_user=pending.get('user', ''),
-        msg=f'Tu diagrama "{nodo_name}" fue rechazado por {session["user"]}',
-        details={'reason': reason, 'rejected_by': session['user'], 'filename': pending.get('filename', ''), 'nodo': nodo_name}
-    )
-    os.remove(path)
-    return jsonify({'ok': True, 'msg': 'Rechazado'})
-
-@app.route('/api/pending/<pid>/preview', methods=['GET'])
-@admin_required
-def api_pending_preview(pid):
-    path = os.path.join(PENDING_DIR, pid)
-    if not os.path.exists(path):
-        return jsonify({'error': 'No encontrado'}), 404
-    with open(path) as f:
-        data = json.load(f)
-    return jsonify(data.get('diagram', {}))
-
-@app.route('/api/pending/<pid>/diff', methods=['GET'])
-@admin_required
-def api_pending_diff(pid):
-    """Compare pending diagram vs current published version."""
-    path = os.path.join(PENDING_DIR, pid)
-    if not os.path.exists(path):
-        return jsonify({'error': 'No encontrado'}), 404
-    with open(path) as f:
-        pending = json.load(f)
-    filename = pending.get('filename', '')
-    new_diag = pending.get('diagram', {})
-    current_path = os.path.join(NODOS_DIR, filename)
-    if not os.path.exists(current_path):
-        return jsonify({'is_new': True, 'new': new_diag, 'current': None, 'changes': {'summary': 'Diagrama nuevo (no existe versión anterior)'}})
-    with open(current_path) as f:
-        old_diag = json.load(f)
-    # Build diff
-    old_devs = {d['id']: d for d in old_diag.get('devices', [])}
-    new_devs = {d['id']: d for d in new_diag.get('devices', [])}
-    old_conns = {c['id']: c for c in old_diag.get('connections', [])}
-    new_conns = {c['id']: c for c in new_diag.get('connections', [])}
-    added_devs = [new_devs[i]['label'] for i in new_devs if i not in old_devs]
-    removed_devs = [old_devs[i]['label'] for i in old_devs if i not in new_devs]
-    modified_devs = []
-    for i in new_devs:
-        if i in old_devs:
-            o, n = old_devs[i], new_devs[i]
-            changes = []
-            if o.get('label') != n.get('label'):
-                changes.append(f'renombrado: {o["label"]} → {n["label"]}')
-            if o.get('x') != n.get('x') or o.get('y') != n.get('y'):
-                changes.append('movido')
-            if o.get('portTypes') != n.get('portTypes'):
-                changes.append('puertos cambiados')
-            if o.get('urlBackup') != n.get('urlBackup'):
-                changes.append('backup URL cambiado')
-            if o.get('urlMonitoreo') != n.get('urlMonitoreo'):
-                changes.append('monitoreo URL cambiado')
-            if changes:
-                modified_devs.append({'label': n['label'], 'changes': changes})
-    added_conns = len([i for i in new_conns if i not in old_conns])
-    removed_conns = len([i for i in old_conns if i not in new_conns])
-    modified_conns = 0
-    for i in new_conns:
-        if i in old_conns:
-            if new_conns[i].get('label') != old_conns[i].get('label') or new_conns[i].get('wireless') != old_conns[i].get('wireless'):
-                modified_conns += 1
-    meta_changes = []
-    old_meta = old_diag.get('meta', {})
-    new_meta = new_diag.get('meta', {})
-    for k in ('nodo', 'editor', 'fecha', 'linkLabel', 'linkUrl'):
-        if old_meta.get(k) != new_meta.get(k):
-            meta_changes.append(f'{k}: "{old_meta.get(k, "")}" → "{new_meta.get(k, "")}"')
-    return jsonify({
-        'is_new': False,
-        'changes': {
-            'added_devices': added_devs,
-            'removed_devices': removed_devs,
-            'modified_devices': modified_devs,
-            'added_connections': added_conns,
-            'removed_connections': removed_conns,
-            'modified_connections': modified_conns,
-            'meta_changes': meta_changes,
-            'total_changes': len(added_devs) + len(removed_devs) + len(modified_devs) + added_conns + removed_conns + modified_conns + len(meta_changes)
-        }
-    })
-
-# ==================== NOTIFICACIONES ====================
-@app.route('/api/notifications', methods=['GET'])
-@login_required
-def api_notif_list():
-    notifs = load_notifs()
-    mine = [n for n in notifs if n.get('to') == session['user']]
-    mine.sort(key=lambda n: n.get('timestamp', ''), reverse=True)
-    return jsonify(mine[:50])
-
-@app.route('/api/notifications/read', methods=['POST'])
-@login_required
-def api_notif_read():
-    notifs = load_notifs()
-    for n in notifs:
-        if n.get('to') == session['user']:
-            n['read'] = True
-    save_notifs(notifs)
-    return jsonify({'ok': True})
-
-@app.route('/api/notifications/count', methods=['GET'])
-@login_required
-def api_notif_count():
-    notifs = load_notifs()
-    count = sum(1 for n in notifs if n.get('to') == session['user'] and not n.get('read'))
-    return jsonify({'count': count})
-
-# ==================== ARCHIVOS ESTÁTICOS ====================
-BLOCKED = {'server.py', 'users.json', 'notifications.json', '.gitignore', 'login.html', '.env'}
-
-@app.route('/<path:filename>')
-def serve_static(filename):
-    if filename in BLOCKED or filename.startswith('.') or filename.startswith('pendientes'):
-        abort(404)
-    if filename.endswith('.html'):
-        if 'user' not in session:
-            return redirect('/login')
-        return send_from_directory('.', filename)
-    if os.path.isfile(filename):
-        return send_from_directory('.', filename)
-    abort(404)
-
-
-if __name__ == '__main__':
-    os.makedirs(NODOS_DIR, exist_ok=True)
-    os.makedirs(PENDING_DIR, exist_ok=True)
-    init_db()
-    print(f'\n  Creador de Diagramas · Server')
-    print(f'  http://{HOST}:{PORT}')
-    print(f'  Usuarios: {DB_FILE}\n')
-    app.run(host=HOST, port=PORT, debug=False, threaded=True)
+applyTheme();render();applyTx();updMeta();
+// Auto-load from URL param ?load=filename.json
+(async()=>{
+  const p=new URLSearchParams(window.location.search);
+  const loadFile=p.get('load');
+  if(!loadFile) return;
+  try{
+    const url='nodos/'+encodeURIComponent(loadFile);
+    console.log('Auto-loading:',url);
+    const r=await fetch(url);
+    if(!r.ok){console.error('Load failed:',r.status);alert('No se pudo cargar el diagrama (HTTP '+r.status+')');return;}
+    const s=await r.json();
+    if(!s.devices||!s.connections){alert('Archivo no válido');return;}
+    deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());undoStack.length=0;redoStack.length=0;updUndoBtns();
+    devices=(s.devices||[]).map(d=>{if(!d.portTypes){const n=d.ports||1;const pts=[];for(let i=0;i<n;i++)pts.push('eth');return{...d,portTypes:pts,cw:d.cw||0,ch:d.ch||0,urlBackup:d.urlBackup||'',urlMonitoreo:d.urlMonitoreo||''};}return{...d,cw:d.cw||0,ch:d.ch||0,urlBackup:d.urlBackup||'',urlMonitoreo:d.urlMonitoreo||''};});
+    connections=(s.connections||[]).map(c=>({...c,labelDx:c.labelDx||0,labelDy:c.labelDy||0,routeMidX:c.routeMidX!=null?c.routeMidX:null,routeArm1:c.routeArm1!=null?c.routeArm1:null,routeArm2:c.routeArm2!=null?c.routeArm2:null,routeMode:c.routeMode||'auto',flipArm1:!!c.flipArm1,flipArm2:!!c.flipArm2,routeLBendY:c.routeLBendY!=null?c.routeLBendY:null,wireless:!!c.wireless}));
+    nextId=s.nextId||devices.length+1;colorIdx=s.colorIdx||0;
+    if(s.zoom)zoom=s.zoom;if(s.panX!=null)panX=s.panX;if(s.panY!=null)panY=s.panY;
+    if(s.metaPos)metaPos={x:s.metaPos.x||16,y:s.metaPos.y||16};
+    if(s.metaSize)metaSize={w:s.metaSize.w||300,h:s.metaSize.h||80};
+    if(s.meta){metaNodo.value=s.meta.nodo||'';metaEditor.value=s.meta.editor||'';metaFecha.value=s.meta.fecha||todayStr();metaLinkLabel.value=s.meta.linkLabel||'';metaLinkUrl.value=s.meta.linkUrl||'';}
+    if(s.theme){currentTheme=s.theme;applyTheme();}applyTx();render();updMeta();
+    console.log('Loaded OK:',devices.length,'devices');
+  }catch(e){console.error('Auto-load error:',e);alert('Error al cargar: '+e.message);}
+})();
+</script>
+</body>
+</html>
