@@ -60,7 +60,7 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select
   <span class="sep">│</span>
   <a class="tb-btn" href="index.html">Volver</a>
   <a class="tb-btn" id="btn-edit" href="#" style="display:none;color:#2a2b2e;text-decoration:none;font-weight:600">Editar</a>
-  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">L</button>
+  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
   <button class="tb-btn" id="btn-logout" style="color:#c44a4a;font-size:11px" title="Cerrar sesión">Salir</button>
   <div class="spacer"></div>
   <span class="status" id="status-bar"></span>
@@ -111,7 +111,7 @@ function findConn(devId,pIdx){return connections.find(c=>(c.from.devId===devId&&
 function applyTheme(){
   const t=T();const s=document.documentElement.style;
   for(const[k,v]of Object.entries({bg:t.bg,toolbar:t.toolbar,panel:t.panel,btn:t.btn,line:t.line,text:t.text,'text-dim':t.textDim,'text-mute':t.textMute,accent:t.accent,'accent-dim':t.accentDim,green:t.green,'green-dim':t.greenDim,'input-bg':t.inputBg,'dev-text':t.devText}))s.setProperty('--'+k,v);
-  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'L':'D';
+  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'☀':'☾';
   render();
 }
 $('btn-theme').onclick=()=>{currentTheme=currentTheme==='dark'?'light':'dark';applyTheme();};

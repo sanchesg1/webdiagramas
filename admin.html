@@ -101,7 +101,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <button class="tb-btn green" id="btn-publish" title="Actualizar diagrama en el servidor">Actualizar</button>
   <button class="tb-btn gray" id="btn-load" title="Cargar proyecto (.json)">Cargar</button>
   <input type="file" id="file-load" accept=".json" style="display:none">
-  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">L</button>
+  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
   <button class="tb-btn gray" id="btn-help">?</button>
   <button class="tb-btn gray" id="btn-users" title="Gestionar usuarios">Usuarios</button>
   <button class="tb-btn gray" id="btn-pending" title="Revisiones pendientes" style="display:none">Pendientes <span id="pending-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:3px;display:none">0</span></button>
@@ -289,7 +289,7 @@ function dts(type){return T().dt[type]||T().dt.switch;}
 function applyTheme(){
   const t=T();const s=document.documentElement.style;
   for(const[k,v]of Object.entries({bg:t.bg,toolbar:t.toolbar,panel:t.panel,btn:t.btn,line:t.line,text:t.text,'text-dim':t.textDim,'text-mute':t.textMute,accent:t.accent,'accent-dim':t.accentDim,green:t.green,'green-dim':t.greenDim,'input-bg':t.inputBg,'dev-text':t.devText}))s.setProperty('--'+k,v);
-  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'L':'D';
+  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'☀':'☾';
   const oldC=currentTheme==='dark'?CC_L:CC_D,newC=cc();
   connections.forEach(c=>{const i=oldC.indexOf(c.color);if(i>=0)c.color=newC[i];});
   deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());render();
