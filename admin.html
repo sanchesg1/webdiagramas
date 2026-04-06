@@ -7,34 +7,35 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select:none;
-  font-family:'JetBrains Mono','Fira Code','SF Mono','Courier New',monospace;
-  background:var(--bg);color:var(--text);transition:background .3s,color .3s}
-#toolbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--toolbar);border-bottom:1px solid var(--line);z-index:20;flex-shrink:0;flex-wrap:wrap;transition:background .3s;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);transition:background .3s,color .3s;-webkit-font-smoothing:antialiased}
+#toolbar{display:flex;align-items:center;gap:6px;padding:10px 18px;background:#f0f1f3;border-bottom:1px solid #d0d3d8;z-index:20;flex-shrink:0;flex-wrap:wrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:768px){
   #toolbar{flex-wrap:nowrap;gap:4px;padding:6px 10px}
   .tb-btn{padding:4px 8px;font-size:10px;white-space:nowrap}
   .panel{max-width:calc(100vw - 20px)!important;left:10px!important;right:10px!important}
 }
-#toolbar .logo{color:var(--accent);font-weight:700;font-size:14px;letter-spacing:1px}
-.sep{color:var(--line);font-size:11px}
-.tb-btn{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:5px 14px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:600;transition:.15s;color:var(--text-dim)}
-.tb-btn:hover{filter:brightness(1.2)}
-.tb-btn.cyan{color:var(--accent);border-color:var(--accent-dim)}.tb-btn.cyan.active{background:var(--accent);color:var(--bg)}
-.tb-btn.yellow{color:#e5a800;border-color:#e5a80033}.tb-btn.yellow.active{background:#e5a800;color:var(--bg)}
-.tb-btn.green{color:var(--green);border-color:var(--green-dim)}
-.tb-btn.red{color:#b07a7a;border-color:#b07a7a33;background:#b07a7a11}
-.tb-btn.gray{color:var(--text-dim)}
+#toolbar .logo{color:#2a2b2e;font-weight:600;font-size:14px;letter-spacing:-.2px}
+.sep{color:#d0d3d8;font-size:11px}
+.tb-btn{background:transparent;border:1px solid #d0d3d8;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:500;transition:all .15s;color:#2a2b2e}
+.tb-btn:hover{background:#e0e2e6;color:#1a1a1a}
+.tb-btn.cyan{color:#2a2b2e;border-color:#d0d3d8}.tb-btn.cyan:hover,.tb-btn.cyan.active{background:#2a2b2e;color:#f5f5f5}
+.tb-btn.yellow{color:#2a2b2e;border-color:#d0d3d8}.tb-btn.yellow:hover,.tb-btn.yellow.active{background:#2a2b2e;color:#f5f5f5}
+.tb-btn.green{color:#2a2b2e;border-color:#d0d3d8}.tb-btn.green:hover{background:#e0e2e6}
+.tb-btn.red{color:#c44a4a;border-color:#d0d3d8}.tb-btn.red:hover{background:#c44a4a11}
+.tb-btn.gray{color:#2a2b2e}.tb-btn.gray:hover{color:#1a1a1a;background:#e0e2e6}
 .tb-btn.theme-toggle{font-size:16px;padding:4px 10px;line-height:1}
 .tb-btn:disabled{opacity:.3;cursor:default;filter:none}
 .spacer{flex:1}
-#toolbar .status{color:var(--text-mute);font-size:10px}.nodo-name{color:#b0985a}
-.tb-input{background:var(--input-bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit;outline:none;transition:background .3s,color .3s}
-.tb-input:focus{border-color:var(--accent)}
-select.tb-input{color:var(--text)}
-.panel{position:absolute;top:50px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;z-index:30;display:none;transition:background .3s}
-.panel.open{display:block}.panel h3{font-size:13px;font-weight:700;margin-bottom:10px}
-.panel .close-btn{margin-top:10px;background:var(--btn);color:var(--text-dim);border:1px solid var(--line);border-radius:4px;padding:4px 12px;cursor:pointer;font-size:11px;font-family:inherit}
-.panel label{font-size:10px;color:var(--text-mute);display:block;margin-bottom:3px;letter-spacing:1px}
+#toolbar .status{color:#6b6b6e;font-size:10px}.nodo-name{color:#2a2b2e;font-weight:500}
+.tb-input{background:#fff;color:#2a2b2e;border:1px solid #d0d3d8;border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;outline:none;transition:all .2s}
+.tb-input:focus{border-color:#a78bfa}
+select.tb-input{color:#2a2b2e}
+.panel{position:absolute;top:54px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;z-index:30;display:none;transition:background .3s;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.panel.open{display:block}.panel h3{font-size:14px;font-weight:600;margin-bottom:12px}
+.panel .close-btn{margin-top:12px;background:transparent;color:var(--text-mute);border:1px solid var(--line);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .15s}
+.panel .close-btn:hover{color:var(--text);background:var(--btn)}
+.panel label{font-size:10px;color:var(--text-mute);display:block;margin-bottom:4px;letter-spacing:.5px;font-weight:500}
 .panel .field{margin-bottom:8px}.panel .field input,.panel .field select{width:100%}
 #canvas-wrap{flex:1;overflow:hidden;position:relative;background:var(--bg);transition:background .3s}
 #canvas-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
@@ -69,10 +70,10 @@ select.tb-input{color:var(--text)}
 #empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #empty-state .inner{text-align:center;color:var(--text-mute)}
 #empty-state .icon{font-size:48px;margin-bottom:12px}
-.popup-editor{position:fixed;background:var(--panel);border:1px solid var(--accent-dim);border-radius:6px;padding:8px 10px;z-index:40;display:none;gap:6px;align-items:center}
+.popup-editor{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:40;display:none;gap:6px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,.3)}
 .popup-editor.open{display:flex}
 .popup-editor input,.popup-editor select{width:auto}
-.popup-editor button{background:var(--accent);color:var(--bg);border:none;border-radius:3px;padding:3px 8px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit}
+.popup-editor button{background:#8bb8c4;color:#1a1a1a;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit}
 #conn-edit{display:none;align-items:center;gap:8px}
 #conn-edit.open{display:flex}
 .resize-handle{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;opacity:.3;transition:opacity .15s}
@@ -96,32 +97,32 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <span class="sep">│</span>
   <button class="tb-btn gray" id="btn-snap" title="Snap a grilla (20px)">⊞ Snap</button>
   <span class="sep">│</span>
-  <button class="tb-btn gray" id="btn-save" title="Guardar proyecto (.json) en tu PC">💾 Guardar</button>
-  <button class="tb-btn green" id="btn-publish" title="Publicar diagrama al servidor">📤 Publicar</button>
-  <button class="tb-btn gray" id="btn-load" title="Cargar proyecto (.json)">📂 Cargar</button>
+  <button class="tb-btn gray" id="btn-save" title="Guardar proyecto (.json) en tu PC">Guardar</button>
+  <button class="tb-btn green" id="btn-publish" title="Actualizar diagrama en el servidor">Actualizar</button>
+  <button class="tb-btn gray" id="btn-load" title="Cargar proyecto (.json)">Cargar</button>
   <input type="file" id="file-load" accept=".json" style="display:none">
-  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
+  <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">L</button>
   <button class="tb-btn gray" id="btn-help">?</button>
-  <button class="tb-btn gray" id="btn-users" title="Gestionar usuarios">👥 Usuarios</button>
-  <button class="tb-btn gray" id="btn-pending" title="Revisiones pendientes" style="display:none">📋 Pendientes <span id="pending-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:3px;display:none">0</span></button>
-  <a class="tb-btn gray" href="/" style="text-decoration:none">← Menú</a>
-  <button class="tb-btn gray" id="btn-notif" title="Notificaciones" style="display:none">🔔 <span id="notif-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;display:none">0</span></button>
-  <button class="tb-btn gray" id="btn-logout" title="Cerrar sesión" style="color:#f87171">Salir</button>
+  <button class="tb-btn gray" id="btn-users" title="Gestionar usuarios">Usuarios</button>
+  <button class="tb-btn gray" id="btn-pending" title="Revisiones pendientes" style="display:none">Pendientes <span id="pending-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:3px;display:none">0</span></button>
+  <a class="tb-btn gray" href="/" style="text-decoration:none">Menú</a>
+  <button class="tb-btn gray" id="btn-notif" title="Notificaciones" style="display:none">Notificaciones <span id="notif-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;display:none">0</span></button>
+  <button class="tb-btn gray" id="btn-logout" title="Cerrar sesión" style="color:#c44a4a">Salir</button>
   <div id="conn-edit"><span class="sep">│</span>
     <button class="tb-btn red" id="btn-del-conn">Eliminar</button>
-    <button class="tb-btn gray" id="btn-reset-route" title="Reset ruta a auto">↺ Reset</button>
+    <button class="tb-btn gray" id="btn-reset-route" title="Reset ruta a auto">Reset</button>
     <select class="tb-input" id="conn-mode-select" title="Modo de ruta" style="width:auto;padding:4px 6px;font-size:11px">
       <option value="auto">Ruta auto</option>
       <option value="direct">Directo</option>
       <option value="L">L-shape</option>
     </select>
     <span class="sep">│</span>
-    <button class="tb-btn gray" id="btn-flip1" title="Invertir salida origen (arriba/abajo)" style="font-size:11px;padding:4px 8px">⇅ Origen</button>
-    <button class="tb-btn gray" id="btn-flip2" title="Invertir salida destino (arriba/abajo)" style="font-size:11px;padding:4px 8px">⇅ Destino</button>
+    <button class="tb-btn gray" id="btn-flip1" title="Invertir salida origen (arriba/abajo)" style="font-size:11px;padding:4px 8px">Origen</button>
+    <button class="tb-btn gray" id="btn-flip2" title="Invertir salida destino (arriba/abajo)" style="font-size:11px;padding:4px 8px">Destino</button>
     <span class="sep">│</span>
     <input class="tb-input" id="conn-label-input" type="text" placeholder="Etiqueta conexión..." style="width:160px">
     <span class="sep">│</span>
-    <button class="tb-btn gray" id="btn-wireless" title="Conexión inalámbrica (línea punteada)" style="font-size:11px;padding:4px 8px">〰 Wireless</button>
+    <button class="tb-btn gray" id="btn-wireless" title="Conexión inalámbrica (línea punteada)" style="font-size:11px;padding:4px 8px">Wireless</button>
   </div>
   <div class="spacer"></div>
   <span class="status" id="status-bar"></span>
@@ -210,7 +211,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <button class="close-btn" onclick="togglePanel('panel-pending')">Cerrar</button>
 </div>
 <div class="panel" id="panel-notif" style="right:16px;left:auto;width:400px;max-height:70vh;overflow-y:auto;">
-  <h3 style="color:#f59e0b">🔔 Notificaciones</h3>
+  <h3 style="color:#f59e0b">Notificaciones</h3>
   <div id="notif-list" style="margin-top:8px"></div>
   <div id="notif-empty" style="font-size:12px;color:var(--text-mute);padding:16px 0;text-align:center">Sin notificaciones</div>
   <button class="close-btn" onclick="togglePanel('panel-notif')">Cerrar</button>
@@ -259,7 +260,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <span id="url-edit-label" style="font-size:10px;font-weight:700;letter-spacing:.5px"></span>
   <input class="tb-input" id="url-edit-input" type="text" placeholder="https://..." style="width:280px;font-size:11px">
   <button id="url-edit-ok">OK</button>
-  <button id="url-edit-clear" style="background:var(--btn);color:#b07a7a;border:1px solid #b07a7a33;border-radius:3px;padding:3px 6px;cursor:pointer;font-size:10px;font-family:inherit">✕</button>
+  <button id="url-edit-clear" style="background:var(--btn);color:#b07a7a;border:1px solid #b07a7a33;border-radius:3px;padding:3px 6px;cursor:pointer;font-size:10px;font-family:inherit">X</button>
 </div>
 
 <script>
@@ -288,7 +289,7 @@ function dts(type){return T().dt[type]||T().dt.switch;}
 function applyTheme(){
   const t=T();const s=document.documentElement.style;
   for(const[k,v]of Object.entries({bg:t.bg,toolbar:t.toolbar,panel:t.panel,btn:t.btn,line:t.line,text:t.text,'text-dim':t.textDim,'text-mute':t.textMute,accent:t.accent,'accent-dim':t.accentDim,green:t.green,'green-dim':t.greenDim,'input-bg':t.inputBg,'dev-text':t.devText}))s.setProperty('--'+k,v);
-  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'☀':'☾';
+  canvasMeta.style.background=t.metaBg;$('btn-theme').textContent=currentTheme==='dark'?'L':'D';
   const oldC=currentTheme==='dark'?CC_L:CC_D,newC=cc();
   connections.forEach(c=>{const i=oldC.indexOf(c.color);if(i>=0)c.color=newC[i];});
   deviceElements.clear();domEl.querySelectorAll('.device').forEach(el=>el.remove());render();
@@ -417,7 +418,7 @@ async function loadUsers(){
   users.forEach(u=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)';
     row.innerHTML=`<div><span style="font-weight:600;color:var(--text)">${u.user}</span> <span style="font-size:10px;color:${u.role==='admin'?'var(--accent)':'var(--text-mute)'};margin-left:6px">${u.role.toUpperCase()}</span><div style="font-size:10px;color:var(--text-mute)">${u.created||''}</div></div>`;
     const acts=document.createElement('div');acts.style.cssText='display:flex;gap:4px';
-    const delBtn=document.createElement('button');delBtn.className='tb-btn red';delBtn.style.cssText='font-size:10px;padding:2px 8px';delBtn.textContent='✕';delBtn.title='Eliminar';
+    const delBtn=document.createElement('button');delBtn.className='tb-btn red';delBtn.style.cssText='font-size:10px;padding:2px 8px';delBtn.textContent='X';delBtn.title='Eliminar';
     delBtn.onclick=async()=>{if(!confirm('Eliminar usuario '+u.user+'?'))return;const r=await fetch('/api/users/'+u.user,{method:'DELETE'});const d=await r.json();if(d.ok)loadUsers();else alert(d.error);};
     acts.appendChild(delBtn);row.appendChild(acts);list.appendChild(row);});
   }catch(e){}
@@ -446,7 +447,7 @@ function updMeta(){
   cmFecha.textContent='ACTUALIZADO AL '+m.fecha;cmFecha.style.fontSize=Math.round(10*sc)+'px';
   cmEditor.textContent=m.editor?'ULTIMO EDITOR: '+m.editor.toUpperCase():'';cmEditor.style.display=m.editor?'block':'none';cmEditor.style.fontSize=Math.round(10*sc)+'px';
   const cmLink=$('cm-link');
-  if(m.linkUrl&&m.linkLabel){cmLink.textContent='🔗 '+m.linkLabel;cmLink.href=m.linkUrl;cmLink.style.display='block';cmLink.style.fontSize=Math.round(10*sc)+'px';cmLink.style.marginTop='4px';}
+  if(m.linkUrl&&m.linkLabel){cmLink.textContent='Link: '+m.linkLabel;cmLink.href=m.linkUrl;cmLink.style.display='block';cmLink.style.fontSize=Math.round(10*sc)+'px';cmLink.style.marginTop='4px';}
   else{cmLink.style.display='none';}
   canvasMeta.style.left=metaPos.x+'px';canvasMeta.style.top=metaPos.y+'px';
   canvasMeta.style.width=metaSize.w+'px';canvasMeta.style.height=metaSize.h+'px';
@@ -560,7 +561,7 @@ function buildDeviceEl(dev){
   const nameSpan=document.createElement('span');nameSpan.className='dev-name';nameSpan.ondblclick=e=>{e.stopPropagation();openNE(dev);};
   const actions=document.createElement('div');actions.className='device-actions';
   const dupBtn=document.createElement('button');dupBtn.className='device-action dup';dupBtn.textContent='⧉';dupBtn.title='Duplicar';dupBtn.onclick=e=>{e.stopPropagation();duplicateDevice(dev);};
-  const delBtn=document.createElement('button');delBtn.className='device-action del';delBtn.textContent='✕';delBtn.title='Eliminar';delBtn.onclick=e=>{e.stopPropagation();pushUndo();devices=devices.filter(d=>d.id!==dev.id);connections=connections.filter(c=>c.from.devId!==dev.id&&c.to.devId!==dev.id);el.remove();deviceElements.delete(dev.id);render();};
+  const delBtn=document.createElement('button');delBtn.className='device-action del';delBtn.textContent='X';delBtn.title='Eliminar';delBtn.onclick=e=>{e.stopPropagation();pushUndo();devices=devices.filter(d=>d.id!==dev.id);connections=connections.filter(c=>c.from.devId!==dev.id&&c.to.devId!==dev.id);el.remove();deviceElements.delete(dev.id);render();};
   // Link buttons B (backup) and M (monitoreo) — in header
   let btnBTimer=null;
   const btnB=document.createElement('button');btnB.className='dev-link-btn backup';btnB.textContent='B';btnB.title='Backup';
@@ -793,7 +794,7 @@ $('btn-export-bw').onclick=()=>{
 // ==================== SAVE / LOAD ====================
 const fileLoad=$('file-load');
 $('btn-save').onclick=()=>{const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};const json=JSON.stringify(state,null,2);const blob=new Blob([json],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase();a.download=`${fn}_${(meta.fecha||todayStr()).replace(/\s+/g,'_')}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);};
-// Publicar al servidor
+// Actualizar al servidor
 $('btn-publish').onclick=async()=>{
   if(!devices.length){alert('Agregá al menos un equipo.');return;}
   const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};
@@ -802,8 +803,8 @@ $('btn-publish').onclick=async()=>{
     const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:fn,diagram:state})});
     const d=await r.json();
     if(d.ok){
-      if(d.status==='saved') alert('✓ Diagrama publicado en el servidor.');
-      else if(d.status==='pending') alert('✓ Enviado para aprobación del administrador.');
+      if(d.status==='saved') alert('Diagrama actualizado en el servidor.');
+      else if(d.status==='pending') alert('Enviado para aprobación del administrador.');
     } else alert('Error: '+(d.error||'desconocido'));
   }catch(e){alert('Error de conexión: '+e.message);}
 };
@@ -815,7 +816,7 @@ async function loadPending(){
   const el=$('pending-list');el.innerHTML='';$('pending-empty').style.display=list.length?'none':'block';
   list.forEach(p=>{
     const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line)';
-    row.innerHTML=`<div><div style="font-weight:600;color:var(--text);font-size:13px">${p.nodo||p.filename}</div><div style="font-size:10px;color:var(--text-mute);margin-top:2px">Por <span style="color:var(--text-dim)">${p.user}</span> · ${p.timestamp} · ${p.devices} equipos · ${p.connections} links</div></div><div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap"><button class="tb-btn green" style="font-size:10px;padding:3px 10px" onclick="approvePending('${p.id}')">✓ Aprobar</button><button class="tb-btn red" style="font-size:10px;padding:3px 10px" onclick="openRejectModal('${p.id}','${(p.nodo||p.filename).replace(/'/g,"\\'")}')">✕ Rechazar</button><button class="tb-btn gray" style="font-size:10px;padding:3px 10px" onclick="previewPending('${p.id}')">👁 Ver</button><button class="tb-btn gray" style="font-size:10px;padding:3px 10px" onclick="showDiff('${p.id}')">⇄ Cambios</button></div>`;
+    row.innerHTML=`<div><div style="font-weight:600;color:var(--text);font-size:13px">${p.nodo||p.filename}</div><div style="font-size:10px;color:var(--text-mute);margin-top:2px">Por <span style="color:var(--text-dim)">${p.user}</span> · ${p.timestamp} · ${p.devices} equipos · ${p.connections} links</div></div><div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap"><button class="tb-btn green" style="font-size:10px;padding:3px 10px" onclick="approvePending('${p.id}')">Aprobar</button><button class="tb-btn red" style="font-size:10px;padding:3px 10px" onclick="openRejectModal('${p.id}','${(p.nodo||p.filename).replace(/'/g,"\\'")}')">Rechazar</button><button class="tb-btn gray" style="font-size:10px;padding:3px 10px" onclick="previewPending('${p.id}')">Ver</button><button class="tb-btn gray" style="font-size:10px;padding:3px 10px" onclick="showDiff('${p.id}')">Cambios</button></div>`;
     el.appendChild(row);
   });
   updPendingCount(list.length);
@@ -846,17 +847,17 @@ async function showDiff(id){
   diffContent.innerHTML='<span style="color:var(--text-mute)">Comparando...</span>';diffModal.style.display='flex';
   try{
     const r=await fetch('/api/pending/'+id+'/diff');const d=await r.json();
-    if(d.is_new){diffContent.innerHTML='<div style="color:var(--green)">📄 Diagrama nuevo — no existe versión anterior para comparar.</div>';return;}
+    if(d.is_new){diffContent.innerHTML='<div style="color:var(--green)">Diagrama nuevo — no existe versión anterior para comparar.</div>';return;}
     const c=d.changes;let html='';
     if(c.total_changes===0){html='<div style="color:var(--text-mute)">Sin cambios detectados (puede haber cambios en posiciones).</div>';}
     else{
       html+=`<div style="margin-bottom:8px;color:var(--text-dim);font-weight:600">${c.total_changes} cambio${c.total_changes>1?'s':''} detectado${c.total_changes>1?'s':''}:</div>`;
       if(c.added_devices.length) html+=`<div style="color:#34d399">+ Equipos agregados: ${c.added_devices.join(', ')}</div>`;
       if(c.removed_devices.length) html+=`<div style="color:#f87171">− Equipos eliminados: ${c.removed_devices.join(', ')}</div>`;
-      c.modified_devices.forEach(m=>{html+=`<div style="color:#fbbf24">✎ ${m.label}: ${m.changes.join(', ')}</div>`;});
+      c.modified_devices.forEach(m=>{html+=`<div style="color:#fbbf24">${m.label}: ${m.changes.join(', ')}</div>`;});
       if(c.added_connections) html+=`<div style="color:#34d399">+ ${c.added_connections} conexion${c.added_connections>1?'es':''} nueva${c.added_connections>1?'s':''}</div>`;
       if(c.removed_connections) html+=`<div style="color:#f87171">− ${c.removed_connections} conexion${c.removed_connections>1?'es':''} eliminada${c.removed_connections>1?'s':''}</div>`;
-      if(c.modified_connections) html+=`<div style="color:#fbbf24">✎ ${c.modified_connections} conexion${c.modified_connections>1?'es':''} modificada${c.modified_connections>1?'s':''}</div>`;
+      if(c.modified_connections) html+=`<div style="color:#fbbf24">${c.modified_connections} conexion${c.modified_connections>1?'es':''} modificada${c.modified_connections>1?'s':''}</div>`;
       if(c.meta_changes.length) html+='<div style="margin-top:6px;color:var(--text-dim)">Info nodo:</div>'+c.meta_changes.map(m=>`<div style="color:#fbbf24;padding-left:8px">· ${m}</div>`).join('');
     }
     diffContent.innerHTML=html;
@@ -868,7 +869,7 @@ async function loadNotifs(){
   const el=$('notif-list');el.innerHTML='';$('notif-empty').style.display=list.length?'none':'block';
   list.forEach(n=>{
     const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line);'+(n.read?'opacity:.5':'');
-    let icon=n.msg.includes('rechazado')?'❌':'✅';
+    let icon=n.msg.includes('rechazado')?'RECHAZADO':'APROBADO';
     let reasonHtml='';
     if(n.details&&n.details.reason) reasonHtml=`<div style="margin-top:4px;padding:6px 10px;background:var(--btn);border-radius:6px;border-left:3px solid #f87171;font-size:11px;color:var(--text)">Motivo: ${n.details.reason}</div>`;
     row.innerHTML=`<div style="font-size:12px;color:var(--text)">${icon} ${n.msg}</div><div style="font-size:10px;color:var(--text-mute);margin-top:2px">${n.timestamp}</div>${reasonHtml}`;
