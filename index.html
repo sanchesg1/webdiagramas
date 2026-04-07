@@ -23,7 +23,7 @@ body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;ba
   .grid{grid-template-columns:1fr;gap:10px}
   .card{padding:16px 18px}
   .card .name{font-size:15px}
-  .admin-link{font-size:11px;padding:6px 12px}
+  .hdr-btn{font-size:11px;padding:6px 12px}
 }
 .card{background:#333438;border:1px solid #3e3f43;border-radius:12px;padding:22px 24px;cursor:pointer;transition:all .2s ease;text-decoration:none;color:inherit;display:block}
 .card:hover{background:#3a3b40;border-color:#505156;box-shadow:0 4px 24px rgba(0,0,0,.25);transform:translateY(-1px)}
@@ -37,9 +37,22 @@ body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;ba
 .loading{text-align:center;color:#6b6b6e;padding:48px;font-size:14px}
 .loading .spinner{display:inline-block;width:22px;height:22px;border:2px solid #3e3f43;border-top-color:#a78bfa;border-radius:50%;animation:spin .6s linear infinite;margin-bottom:12px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.admin-link{display:inline-block;color:#8b8b8e;font-size:12px;border:1px solid #3e3f43;border-radius:8px;padding:7px 16px;text-decoration:none;transition:all .2s;font-weight:500}
-.admin-link:hover{color:#f5f5f5;border-color:#505156;background:#333438}
-.error{color:#f87171;font-size:12px;margin-top:8px}
+.hdr-btn{display:inline-block;color:#8b8b8e;font-size:12px;border:1px solid #3e3f43;border-radius:8px;padding:7px 16px;text-decoration:none;transition:all .2s;font-weight:500;cursor:pointer;background:transparent;font-family:inherit}
+.hdr-btn:hover{color:#f5f5f5;border-color:#505156;background:#333438}
+.hdr-btn.danger{color:#f87171;border-color:#f8717133}
+.hdr-btn.danger:hover{background:#f8717111}
+.badge{background:#f87171;color:#fff;border-radius:8px;padding:0 6px;font-size:10px;margin-left:4px;display:none}
+/* Panels */
+.panel-overlay{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4)}
+.panel-overlay.open{display:block}
+.panel-box{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#333438;border:1px solid #3e3f43;border-radius:16px;padding:24px;z-index:100;width:420px;max-width:calc(100vw - 32px);max-height:80vh;overflow-y:auto;display:none;box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.panel-box.open{display:block}
+.panel-box h3{font-size:15px;font-weight:600;margin-bottom:14px;color:#f5f5f5}
+.panel-box .close-btn{margin-top:14px;background:transparent;color:#8b8b8e;border:1px solid #3e3f43;border-radius:8px;padding:6px 16px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .15s}
+.panel-box .close-btn:hover{color:#f5f5f5;background:#3e3f43}
+.panel-input{background:#2a2b2e;color:#e8e8e8;border:1px solid #3e3f43;border-radius:6px;padding:6px 10px;font-size:12px;font-family:inherit;outline:none;transition:border-color .2s}
+.panel-input:focus{border-color:#a78bfa}
+select.panel-input{color:#e8e8e8}
 </style>
 </head>
 <body>
@@ -47,17 +60,51 @@ body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;ba
   <div class="header">
     <div class="header-left">
       <div class="logo">Creador de diagramas</div>
-      <div class="sub">Seleccioná un nodo para visualizar el diagrama</div>
+      <div class="sub">Selecciona un nodo para visualizar el diagrama</div>
     </div>
     <div class="header-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span id="user-info" style="color:#8b8b8e;font-size:12px"></span>
-      <a class="admin-link" href="admin.html" id="create-link" style="display:none;margin-top:0">Crear diagrama</a>
-      <button class="admin-link" id="btn-logout" style="margin-top:0;cursor:pointer;color:#f87171;border-color:#f8717133" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesión</button>
+      <a class="hdr-btn" href="admin.html" id="create-link" style="display:none">Crear diagrama</a>
+      <button class="hdr-btn" id="btn-notif" style="display:none" onclick="openPanel('notif');loadNotifs()">Notificaciones <span class="badge" id="notif-badge">0</span></button>
+      <button class="hdr-btn" id="btn-users" style="display:none" onclick="openPanel('users');loadUsers()">Usuarios</button>
+      <button class="hdr-btn danger" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesion</button>
     </div>
   </div>
   <div id="loading" class="loading"><div class="spinner"></div><br>Buscando nodos...</div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" style="display:none"></div>
+</div>
+
+<!-- Overlay -->
+<div class="panel-overlay" id="overlay" onclick="closeAllPanels()"></div>
+
+<!-- Panel Notificaciones -->
+<div class="panel-box" id="panel-notif">
+  <h3>Notificaciones</h3>
+  <div id="notif-list"></div>
+  <div id="notif-empty" style="font-size:12px;color:#6b6b6e;padding:16px 0;text-align:center">Sin notificaciones</div>
+  <button class="close-btn" onclick="closeAllPanels()">Cerrar</button>
+</div>
+
+<!-- Panel Usuarios -->
+<div class="panel-box" id="panel-users" style="width:440px">
+  <h3>Gestion de usuarios</h3>
+  <div id="users-list" style="margin-bottom:14px"></div>
+  <div style="border-top:1px solid #3e3f43;padding-top:12px;margin-top:8px">
+    <div style="font-size:11px;color:#6b6b6e;margin-bottom:8px;font-weight:500">CREAR USUARIO</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <input class="panel-input" id="new-user" type="text" placeholder="Usuario" style="width:110px">
+      <input class="panel-input" id="new-pass" type="text" placeholder="Password (vacio = RADIUS)" style="width:160px">
+      <select class="panel-input" id="new-role" style="width:auto;padding:6px 8px">
+        <option value="viewer">Viewer</option>
+        <option value="editor">Editor</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button class="hdr-btn" id="btn-create-user" style="padding:6px 14px;font-size:12px">+ Crear</button>
+    </div>
+    <div id="user-msg" style="font-size:11px;margin-top:8px;display:none"></div>
+  </div>
+  <button class="close-btn" onclick="closeAllPanels()">Cerrar</button>
 </div>
 
 <script>
@@ -67,11 +114,15 @@ const loading=document.getElementById('loading');
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
+// Panel open/close
+function openPanel(id){document.getElementById('overlay').classList.add('open');document.getElementById('panel-'+id).classList.add('open');}
+function closeAllPanels(){document.getElementById('overlay').classList.remove('open');document.querySelectorAll('.panel-box').forEach(p=>p.classList.remove('open'));}
+
 function renderCards(nodos){
   grid.innerHTML='';
   if(!nodos.length){
     empty.style.display='block';
-    empty.innerHTML='No se encontraron archivos en <code>/nodos/</code><br><br>Creá diagramas desde el <a href="admin.html">editor</a>, guardalos como .json<br>y copialos a la carpeta <code>nodos/</code>';
+    empty.innerHTML='No se encontraron archivos en <code>/nodos/</code><br><br>Crea diagramas desde el <a href="admin.html">editor</a>, guardalos como .json<br>y copialos a la carpeta <code>nodos/</code>';
     return;
   }
   nodos.forEach(n=>{
@@ -123,15 +174,71 @@ async function discoverNodos(){
   }catch(err){
     loading.style.display='none';
     empty.style.display='block';
-    empty.innerHTML='Error al leer la carpeta de nodos.<br><span class="error">'+esc(err.message)+'</span><br><br>Asegurate de estar sirviendo desde un web server<br><code>python3 -m http.server 8080</code>';
+    empty.innerHTML='Error al leer la carpeta de nodos.<br><span class="error">'+esc(err.message)+'</span>';
   }
 }
 discoverNodos();
-// Check user role
+
+// ==================== ROLE CHECK ====================
 fetch('/api/me').then(r=>r.json()).then(d=>{
-  document.getElementById('user-info').textContent='Sesión: '+d.user+(d.role==='admin'?' (admin)':d.role==='editor'?' (editor)':'');
-  if(d.role==='admin'||d.role==='editor'){document.getElementById('create-link').style.display='inline-block';}
+  document.getElementById('user-info').textContent=d.user+(d.role==='admin'?' (admin)':d.role==='editor'?' (editor)':'');
+  if(d.role==='admin'||d.role==='editor'){
+    document.getElementById('create-link').style.display='inline-block';
+    document.getElementById('btn-notif').style.display='';
+    checkNotifs();setInterval(checkNotifs,30000);
+  }
+  if(d.role==='admin'){
+    document.getElementById('btn-users').style.display='';
+  }
 }).catch(()=>{});
+
+// ==================== NOTIFICACIONES ====================
+async function loadNotifs(){
+  try{const r=await fetch('/api/notifications');if(!r.ok)return;const list=await r.json();
+  const el=document.getElementById('notif-list');el.innerHTML='';
+  document.getElementById('notif-empty').style.display=list.length?'none':'block';
+  list.forEach(n=>{
+    const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #3e3f43;'+(n.read?'opacity:.5':'');
+    let icon=n.msg.includes('rechazado')?'RECHAZADO':'APROBADO';
+    let reasonHtml='';
+    if(n.details&&n.details.reason) reasonHtml=`<div style="margin-top:6px;padding:8px 12px;background:#2a2b2e;border-radius:8px;border-left:3px solid #f87171;font-size:11px;color:#e8e8e8">Motivo: ${n.details.reason}</div>`;
+    row.innerHTML=`<div style="font-size:12px;color:#e8e8e8">${icon} — ${n.msg}</div><div style="font-size:10px;color:#6b6b6e;margin-top:3px">${n.timestamp}</div>${reasonHtml}`;
+    el.appendChild(row);
+  });
+  fetch('/api/notifications/read',{method:'POST'});
+  updateNotifBadge(0);
+  }catch(e){}
+}
+function updateNotifBadge(n){const b=document.getElementById('notif-badge');b.textContent=n;b.style.display=n>0?'inline':'none';}
+function checkNotifs(){fetch('/api/notifications/count').then(r=>r.json()).then(d=>updateNotifBadge(d.count)).catch(()=>{});}
+
+// ==================== USUARIOS ====================
+async function loadUsers(){
+  try{const r=await fetch('/api/users');if(!r.ok)return;const users=await r.json();
+  const list=document.getElementById('users-list');list.innerHTML='';
+  users.forEach(u=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #3e3f43';
+    const info=document.createElement('div');
+    info.innerHTML=`<span style="font-weight:600;color:#f5f5f5">${u.user}</span><div style="font-size:10px;color:#6b6b6e">${u.created||''}</div>`;
+    const acts=document.createElement('div');acts.style.cssText='display:flex;gap:6px;align-items:center';
+    const sel=document.createElement('select');sel.className='panel-input';sel.style.cssText='font-size:10px;padding:3px 6px;width:auto';
+    ['admin','editor','viewer'].forEach(role=>{const opt=document.createElement('option');opt.value=role;opt.textContent=role.toUpperCase();if(u.role===role)opt.selected=true;sel.appendChild(opt);});
+    sel.onchange=async()=>{const r=await fetch('/api/users/'+u.user+'/role',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:sel.value})});const d=await r.json();if(!d.ok){alert(d.error);loadUsers();}};
+    const delBtn=document.createElement('button');delBtn.className='hdr-btn danger';delBtn.style.cssText='font-size:10px;padding:3px 10px';delBtn.textContent='X';delBtn.title='Eliminar';
+    delBtn.onclick=async()=>{if(!confirm('Eliminar usuario '+u.user+'?'))return;const r=await fetch('/api/users/'+u.user,{method:'DELETE'});const d=await r.json();if(d.ok)loadUsers();else alert(d.error);};
+    acts.appendChild(sel);acts.appendChild(delBtn);row.appendChild(info);row.appendChild(acts);list.appendChild(row);
+  });
+  }catch(e){}
+}
+document.getElementById('btn-create-user').onclick=async()=>{
+  const user=document.getElementById('new-user').value.trim(),pass=document.getElementById('new-pass').value,role=document.getElementById('new-role').value;
+  const msg=document.getElementById('user-msg');msg.style.display='none';
+  if(!user){msg.textContent='Ingresa un nombre de usuario';msg.style.color='#f87171';msg.style.display='block';return;}
+  const r=await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,pass,role})});
+  const d=await r.json();
+  if(d.ok){document.getElementById('new-user').value='';document.getElementById('new-pass').value='';msg.textContent='Usuario creado'+(pass?'':' (auth via RADIUS)');msg.style.color='#34d399';msg.style.display='block';loadUsers();}
+  else{msg.textContent=d.error;msg.style.color='#f87171';msg.style.display='block';}
+};
 </script>
 </body>
 </html>

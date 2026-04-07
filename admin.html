@@ -101,10 +101,8 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <button class="tb-btn gray" id="btn-load" title="Cargar proyecto (.json)">Cargar</button>
   <input type="file" id="file-load" accept=".json" style="display:none">
   <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
-  <button class="tb-btn gray" id="btn-users" title="Gestionar usuarios">Usuarios</button>
   <button class="tb-btn gray" id="btn-pending" title="Revisiones pendientes" style="display:none">Pendientes <span id="pending-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:3px;display:none">0</span></button>
   <a class="tb-btn gray" href="/" style="text-decoration:none">Menu</a>
-  <button class="tb-btn gray" id="btn-notif" title="Notificaciones" style="display:none">Notificaciones <span id="notif-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;display:none">0</span></button>
   <div id="conn-edit"><span class="sep">|</span>
     <button class="tb-btn red" id="btn-del-conn">Eliminar</button>
     <button class="tb-btn gray" id="btn-reset-route" title="Reset ruta a auto">Reset</button>
@@ -184,36 +182,11 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   </div>
   <button class="close-btn" onclick="togglePanel('panel-help')">Cerrar</button>
 </div>
-<div class="panel" id="panel-users" style="right:16px;left:auto;width:380px;max-height:70vh;overflow-y:auto;">
-  <h3 style="color:var(--accent)">Gestión de usuarios</h3>
-  <div id="users-list" style="margin-bottom:12px"></div>
-  <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:6px">
-    <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px">CREAR USUARIO</div>
-    <div style="display:flex;gap:4px;flex-wrap:wrap">
-      <input class="tb-input" id="new-user" type="text" placeholder="Usuario" style="width:100px;font-size:11px">
-      <input class="tb-input" id="new-pass" type="text" placeholder="Password (vacio = RADIUS)" style="width:140px;font-size:11px">
-      <select class="tb-input" id="new-role" style="width:auto;padding:4px 6px;font-size:11px">
-        <option value="viewer">Viewer</option>
-        <option value="editor">Editor</option>
-        <option value="admin">Admin</option>
-      </select>
-      <button class="tb-btn cyan" id="btn-create-user" style="padding:4px 10px;font-size:11px">+ Crear</button>
-    </div>
-    <div id="user-msg" style="font-size:11px;margin-top:6px;display:none"></div>
-  </div>
-  <button class="close-btn" onclick="togglePanel('panel-users')">Cerrar</button>
-</div>
 <div class="panel" id="panel-pending" style="right:16px;left:auto;width:420px;max-height:70vh;overflow-y:auto;">
   <h3 style="color:#f59e0b">Revisiones pendientes</h3>
   <div id="pending-list" style="margin-top:8px"></div>
   <div id="pending-empty" style="font-size:12px;color:var(--text-mute);padding:16px 0;text-align:center">Sin pendientes</div>
   <button class="close-btn" onclick="togglePanel('panel-pending')">Cerrar</button>
-</div>
-<div class="panel" id="panel-notif" style="right:16px;left:auto;width:400px;max-height:70vh;overflow-y:auto;">
-  <h3 style="color:#f59e0b">Notificaciones</h3>
-  <div id="notif-list" style="margin-top:8px"></div>
-  <div id="notif-empty" style="font-size:12px;color:var(--text-mute);padding:16px 0;text-align:center">Sin notificaciones</div>
-  <button class="close-btn" onclick="togglePanel('panel-notif')">Cerrar</button>
 </div>
 <!-- Reject modal -->
 <div id="reject-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);align-items:center;justify-content:center">
@@ -402,39 +375,12 @@ function updTb(){$('btn-add').classList.toggle('active',$('panel-add').classList
 $('btn-add').onclick=()=>togglePanel('panel-add');
 $('btn-meta').onclick=()=>togglePanel('panel-meta');
 $('btn-help').onclick=()=>togglePanel('panel-help');
-$('btn-users').onclick=()=>{togglePanel('panel-users');loadUsers();};
+$('btn-logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});window.location.href='/login';};
 $('btn-logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});window.location.href='/login';};
 // Role-based UI
 fetch('/api/me').then(r=>r.json()).then(d=>{
   if(d.role==='admin'){$('btn-pending').style.display='';loadPending();setInterval(()=>{fetch('/api/pending').then(r=>r.json()).then(list=>updPendingCount(list.length)).catch(()=>{});},30000);}
-  if(d.role!=='admin'){$('btn-users').style.display='none';}
-  // Notifications for everyone
-  $('btn-notif').style.display='';checkNotifs();setInterval(checkNotifs,30000);
 }).catch(()=>{});
-async function loadUsers(){
-  try{const r=await fetch('/api/users');if(!r.ok)return;const users=await r.json();
-  const list=$('users-list');list.innerHTML='';
-  users.forEach(u=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)';
-    const info=document.createElement('div');
-    info.innerHTML=`<span style="font-weight:600;color:var(--text)">${u.user}</span><div style="font-size:10px;color:var(--text-mute)">${u.created||''}</div>`;
-    const acts=document.createElement('div');acts.style.cssText='display:flex;gap:4px;align-items:center';
-    const sel=document.createElement('select');sel.className='tb-input';sel.style.cssText='font-size:10px;padding:2px 4px;width:auto';
-    ['admin','editor','viewer'].forEach(role=>{const opt=document.createElement('option');opt.value=role;opt.textContent=role.toUpperCase();if(u.role===role)opt.selected=true;sel.appendChild(opt);});
-    sel.onchange=async()=>{const r=await fetch('/api/users/'+u.user+'/role',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:sel.value})});const d=await r.json();if(!d.ok){alert(d.error);loadUsers();}};
-    const delBtn=document.createElement('button');delBtn.className='tb-btn red';delBtn.style.cssText='font-size:10px;padding:2px 8px';delBtn.textContent='X';delBtn.title='Eliminar';
-    delBtn.onclick=async()=>{if(!confirm('Eliminar usuario '+u.user+'?'))return;const r=await fetch('/api/users/'+u.user,{method:'DELETE'});const d=await r.json();if(d.ok)loadUsers();else alert(d.error);};
-    acts.appendChild(sel);acts.appendChild(delBtn);row.appendChild(info);row.appendChild(acts);list.appendChild(row);});
-  }catch(e){}
-}
-$('btn-create-user').onclick=async()=>{
-  const user=$('new-user').value.trim(),pass=$('new-pass').value,role=$('new-role').value;
-  const msg=$('user-msg');msg.style.display='none';
-  if(!user){msg.textContent='Ingresa un nombre de usuario';msg.style.color='#f87171';msg.style.display='block';return;}
-  const r=await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,pass,role})});
-  const d=await r.json();
-  if(d.ok){$('new-user').value='';$('new-pass').value='';msg.textContent='Usuario creado'+(pass?'':' (auth via RADIUS)');msg.style.color='var(--green)';msg.style.display='block';loadUsers();}
-  else{msg.textContent=d.error;msg.style.color='#f87171';msg.style.display='block';}
-};
 $('btn-theme').onclick=()=>{currentTheme=currentTheme==='dark'?'light':'dark';applyTheme();};
 $('btn-snap').onclick=()=>{snapEnabled=!snapEnabled;$('btn-snap').classList.toggle('active',snapEnabled);$('btn-snap').style.color=snapEnabled?'var(--accent)':'';$('btn-snap').style.borderColor=snapEnabled?'var(--accent-dim)':'';if(snapEnabled){pushUndo();devices.forEach(d=>{d.x=snap(d.x);d.y=snap(d.y);});render();}else{renderSVG();}};
 $('btn-undo').onclick=undo;$('btn-redo').onclick=redo;
@@ -785,7 +731,6 @@ $('btn-publish').onclick=async()=>{
 };
 // Pendientes
 $('btn-pending').onclick=()=>{togglePanel('panel-pending');loadPending();};
-$('btn-notif').onclick=()=>{togglePanel('panel-notif');loadNotifs();};
 async function loadPending(){
   try{const r=await fetch('/api/pending');if(!r.ok)return;const list=await r.json();
   const el=$('pending-list');el.innerHTML='';$('pending-empty').style.display=list.length?'none':'block';
@@ -838,25 +783,6 @@ async function showDiff(id){
     diffContent.innerHTML=html;
   }catch(e){diffContent.innerHTML='<span style="color:#f87171">Error: '+e.message+'</span>';}
 }
-// Notifications
-async function loadNotifs(){
-  try{const r=await fetch('/api/notifications');if(!r.ok)return;const list=await r.json();
-  const el=$('notif-list');el.innerHTML='';$('notif-empty').style.display=list.length?'none':'block';
-  list.forEach(n=>{
-    const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid var(--line);'+(n.read?'opacity:.5':'');
-    let icon=n.msg.includes('rechazado')?'RECHAZADO':'APROBADO';
-    let reasonHtml='';
-    if(n.details&&n.details.reason) reasonHtml=`<div style="margin-top:4px;padding:6px 10px;background:var(--btn);border-radius:6px;border-left:3px solid #f87171;font-size:11px;color:var(--text)">Motivo: ${n.details.reason}</div>`;
-    row.innerHTML=`<div style="font-size:12px;color:var(--text)">${icon} ${n.msg}</div><div style="font-size:10px;color:var(--text-mute);margin-top:2px">${n.timestamp}</div>${reasonHtml}`;
-    el.appendChild(row);
-  });
-  // Mark as read
-  fetch('/api/notifications/read',{method:'POST'});
-  updNotifCount(0);
-  }catch(e){}
-}
-function updNotifCount(n){const b=$('notif-count');b.textContent=n;b.style.display=n>0?'inline':'none';}
-function checkNotifs(){fetch('/api/notifications/count').then(r=>r.json()).then(d=>updNotifCount(d.count)).catch(()=>{});}
 $('btn-load').onclick=()=>fileLoad.click();
 fileLoad.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{
   const s=JSON.parse(ev.target.result);if(!s.devices||!s.connections){alert('Archivo no válido.');return;}
