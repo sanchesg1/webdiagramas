@@ -196,6 +196,20 @@ def api_users_password(username):
     save_users(users)
     return jsonify({'ok': True})
 
+@app.route('/api/users/<username>/role', methods=['PUT'])
+@admin_required
+def api_users_role(username):
+    data = request.get_json(silent=True) or {}
+    role = data.get('role', '')
+    if role not in ('admin', 'editor', 'viewer'):
+        return jsonify({'ok': False, 'error': 'Rol invalido'}), 400
+    users = load_users()
+    if username not in users:
+        return jsonify({'ok': False, 'error': 'Usuario no encontrado'}), 404
+    users[username]['role'] = role
+    save_users(users)
+    return jsonify({'ok': True})
+
 # ==================== PÁGINAS PROTEGIDAS ====================
 
 @app.route('/')

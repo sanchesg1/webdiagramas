@@ -51,7 +51,6 @@ body{min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;ba
     </div>
     <div class="header-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span id="user-info" style="color:#8b8b8e;font-size:12px"></span>
-      <a class="admin-link" href="admin.html" id="admin-link" style="display:none;margin-top:0">Abrir editor</a>
       <a class="admin-link" href="admin.html" id="create-link" style="display:none;margin-top:0">Crear diagrama</a>
       <button class="admin-link" id="btn-logout" style="margin-top:0;cursor:pointer;color:#f87171;border-color:#f8717133" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesión</button>
     </div>
@@ -131,7 +130,7 @@ discoverNodos();
 // Check user role
 fetch('/api/me').then(r=>r.json()).then(d=>{
   document.getElementById('user-info').textContent='Sesión: '+d.user+(d.role==='admin'?' (admin)':d.role==='editor'?' (editor)':'');
-  if(d.role==='admin'||d.role==='editor'){document.getElementById('admin-link').style.display='inline-block';document.getElementById('create-link').style.display='inline-block';}
+  if(d.role==='admin'||d.role==='editor'){document.getElementById('create-link').style.display='inline-block';}
 }).catch(()=>{});
 </script>
 </body>

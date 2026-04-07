@@ -85,30 +85,27 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
 <body>
 <div id="toolbar">
   <img src="https://linkup.ar/images/linkup-white.svg" alt="LinkUp" style="height:18px;filter:brightness(0) saturate(100%) invert(26%) sepia(60%) saturate(4500%) hue-rotate(258deg) brightness(85%) contrast(95%)">
-  <span class="logo">CREADOR DE DIAGRAMAS</span><span class="sep">│</span>
+  <span class="logo">CREADOR DE DIAGRAMAS</span><span class="sep">|</span>
   <button class="tb-btn cyan" id="btn-add">+ Equipo</button>
   <button class="tb-btn yellow" id="btn-meta">Info nodo</button>
   <button class="tb-btn green" id="btn-export">Exportar PNG</button>
-  <button class="tb-btn green" id="btn-export-pdf" style="color:#60a5fa;border-color:#60a5fa33">Exportar PDF</button>
-  <button class="tb-btn gray" id="btn-export-bw" title="Exportar PDF en blanco y negro para imprimir">⬛ PDF B&N</button>
-  <span class="sep">│</span>
-  <button class="tb-btn gray" id="btn-undo" title="Deshacer (Ctrl+Z)" disabled>↩ Deshacer</button>
-  <button class="tb-btn gray" id="btn-redo" title="Rehacer (Ctrl+Y)" disabled>↪ Rehacer</button>
-  <span class="sep">│</span>
-  <button class="tb-btn gray" id="btn-snap" title="Snap a grilla (20px)">⊞ Snap</button>
-  <span class="sep">│</span>
+  <button class="tb-btn green" id="btn-export-pdf">Exportar PDF</button>
+  <span class="sep">|</span>
+  <button class="tb-btn gray" id="btn-undo" title="Deshacer (Ctrl+Z)" disabled>Deshacer</button>
+  <button class="tb-btn gray" id="btn-redo" title="Rehacer (Ctrl+Y)" disabled>Rehacer</button>
+  <span class="sep">|</span>
+  <button class="tb-btn gray" id="btn-snap" title="Alinear equipos a grilla (20px)">ENCUADRAR</button>
+  <span class="sep">|</span>
   <button class="tb-btn gray" id="btn-save" title="Guardar proyecto (.json) en tu PC">Guardar</button>
   <button class="tb-btn green" id="btn-publish" title="Actualizar diagrama en el servidor">Actualizar</button>
   <button class="tb-btn gray" id="btn-load" title="Cargar proyecto (.json)">Cargar</button>
   <input type="file" id="file-load" accept=".json" style="display:none">
   <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
-  <button class="tb-btn gray" id="btn-help">?</button>
   <button class="tb-btn gray" id="btn-users" title="Gestionar usuarios">Usuarios</button>
   <button class="tb-btn gray" id="btn-pending" title="Revisiones pendientes" style="display:none">Pendientes <span id="pending-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:3px;display:none">0</span></button>
-  <a class="tb-btn gray" href="/" style="text-decoration:none">Menú</a>
+  <a class="tb-btn gray" href="/" style="text-decoration:none">Menu</a>
   <button class="tb-btn gray" id="btn-notif" title="Notificaciones" style="display:none">Notificaciones <span id="notif-count" style="background:#f87171;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;display:none">0</span></button>
-  <button class="tb-btn gray" id="btn-logout" title="Cerrar sesión" style="color:#c44a4a">Salir</button>
-  <div id="conn-edit"><span class="sep">│</span>
+  <div id="conn-edit"><span class="sep">|</span>
     <button class="tb-btn red" id="btn-del-conn">Eliminar</button>
     <button class="tb-btn gray" id="btn-reset-route" title="Reset ruta a auto">Reset</button>
     <select class="tb-input" id="conn-mode-select" title="Modo de ruta" style="width:auto;padding:4px 6px;font-size:11px">
@@ -116,17 +113,19 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
       <option value="direct">Directo</option>
       <option value="L">L-shape</option>
     </select>
-    <span class="sep">│</span>
+    <span class="sep">|</span>
     <button class="tb-btn gray" id="btn-flip1" title="Invertir salida origen (arriba/abajo)" style="font-size:11px;padding:4px 8px">Origen</button>
     <button class="tb-btn gray" id="btn-flip2" title="Invertir salida destino (arriba/abajo)" style="font-size:11px;padding:4px 8px">Destino</button>
-    <span class="sep">│</span>
-    <input class="tb-input" id="conn-label-input" type="text" placeholder="Etiqueta conexión..." style="width:160px">
-    <span class="sep">│</span>
-    <button class="tb-btn gray" id="btn-wireless" title="Conexión inalámbrica (línea punteada)" style="font-size:11px;padding:4px 8px">Wireless</button>
+    <span class="sep">|</span>
+    <input class="tb-input" id="conn-label-input" type="text" placeholder="Etiqueta conexion..." style="width:160px">
+    <span class="sep">|</span>
+    <button class="tb-btn gray" id="btn-wireless" title="Conexion inalambrica (linea punteada)" style="font-size:11px;padding:4px 8px">Wireless</button>
   </div>
   <div class="spacer"></div>
   <span class="status" id="status-bar"></span>
+  <button class="tb-btn gray" id="btn-logout" title="Cerrar sesion" style="color:#c44a4a">Salir</button>
 </div>
+<button id="btn-help" style="position:fixed;bottom:16px;right:16px;z-index:50;background:#2a2b2e;color:#f5f5f5;border:1px solid #44454a;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3)">?</button>
 
 <div class="panel" id="panel-add" style="left:16px;max-width:420px;max-height:78vh;overflow-y:auto;">
   <h3 style="color:var(--accent)">Agregar equipo</h3>
@@ -177,7 +176,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <div><span style="color:#b0985a">ESC</span> — cancelar conexión</div>
   <div style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px">
     <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> — deshacer &nbsp; <kbd>Ctrl</kbd>+<kbd>Y</kbd> — rehacer</div>
-    <div><span style="color:var(--accent)">⊞ Snap</span> — alinear a grilla &nbsp; <span style="color:var(--accent)">⧉</span> — duplicar equipo</div>
+    <div><span style="color:var(--accent)">ENCUADRAR</span> — alinear a grilla &nbsp; <span style="color:var(--accent)">Duplicar</span> — duplicar equipo</div>
   </div>
   <div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:11px">
     <div><span style="color:#8a7aaa">■</span> Router &nbsp;<span style="color:#6a8a96">■</span> Switch &nbsp;<span style="color:#6a9a7a">■</span> UPS &nbsp;<span style="color:#aa7a5a">■</span> Antena</div>
@@ -415,12 +414,16 @@ fetch('/api/me').then(r=>r.json()).then(d=>{
 async function loadUsers(){
   try{const r=await fetch('/api/users');if(!r.ok)return;const users=await r.json();
   const list=$('users-list');list.innerHTML='';
-  users.forEach(u=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)';
-    row.innerHTML=`<div><span style="font-weight:600;color:var(--text)">${u.user}</span> <span style="font-size:10px;color:${u.role==='admin'?'var(--accent)':'var(--text-mute)'};margin-left:6px">${u.role.toUpperCase()}</span><div style="font-size:10px;color:var(--text-mute)">${u.created||''}</div></div>`;
-    const acts=document.createElement('div');acts.style.cssText='display:flex;gap:4px';
+  users.forEach(u=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)';
+    const info=document.createElement('div');
+    info.innerHTML=`<span style="font-weight:600;color:var(--text)">${u.user}</span><div style="font-size:10px;color:var(--text-mute)">${u.created||''}</div>`;
+    const acts=document.createElement('div');acts.style.cssText='display:flex;gap:4px;align-items:center';
+    const sel=document.createElement('select');sel.className='tb-input';sel.style.cssText='font-size:10px;padding:2px 4px;width:auto';
+    ['admin','editor','viewer'].forEach(role=>{const opt=document.createElement('option');opt.value=role;opt.textContent=role.toUpperCase();if(u.role===role)opt.selected=true;sel.appendChild(opt);});
+    sel.onchange=async()=>{const r=await fetch('/api/users/'+u.user+'/role',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:sel.value})});const d=await r.json();if(!d.ok){alert(d.error);loadUsers();}};
     const delBtn=document.createElement('button');delBtn.className='tb-btn red';delBtn.style.cssText='font-size:10px;padding:2px 8px';delBtn.textContent='X';delBtn.title='Eliminar';
     delBtn.onclick=async()=>{if(!confirm('Eliminar usuario '+u.user+'?'))return;const r=await fetch('/api/users/'+u.user,{method:'DELETE'});const d=await r.json();if(d.ok)loadUsers();else alert(d.error);};
-    acts.appendChild(delBtn);row.appendChild(acts);list.appendChild(row);});
+    acts.appendChild(sel);acts.appendChild(delBtn);row.appendChild(info);row.appendChild(acts);list.appendChild(row);});
   }catch(e){}
 }
 $('btn-create-user').onclick=async()=>{
@@ -763,34 +766,6 @@ function svgToGrayscale(svgStr){
   s=s.replace(/style="background:[^"]*"/,'style="background:#ffffff"');
   return s;
 }
-$('btn-export-bw').onclick=()=>{
-  if(!devices.length){alert('Agregá al menos un equipo antes de exportar.');return;}
-  const{svg,cW,cH}=buildExportSVG();
-  const graySvg=svgToGrayscale(svg);
-  const win=window.open('','_blank','width='+Math.min(cW+40,1400)+',height='+Math.min(cH+100,900));
-  if(!win){alert('Habilitá popups para exportar PDF.');return;}
-  const title=exportFilename('pdf').replace('.pdf','_BN');
-  win.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><style>
-    @page{size:${cW}px ${cH}px;margin:0}*{margin:0;padding:0}
-    body{background:#fff;display:flex;flex-direction:column;align-items:center;font-family:monospace}
-    .toolbar{padding:12px 20px;display:flex;gap:12px;align-items:center;background:#f5f5f5;width:100%;border-bottom:1px solid #ddd}
-    .toolbar span{color:#555;font-size:13px}
-    .toolbar button{background:#333;color:#fff;border:none;border-radius:4px;padding:8px 20px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
-    .toolbar button:hover{filter:brightness(1.2)}
-    .toolbar button.sec{background:#eee;color:#555;border:1px solid #ccc}
-    svg{display:block;margin:20px auto}
-    @media print{.toolbar{display:none!important}body{background:#fff}svg{margin:0}}
-  </style></head><body>
-    <div class="toolbar">
-      <span>Vista previa B&N — ${esc(title)}</span>
-      <button onclick="window.print()">Imprimir / Guardar PDF</button>
-      <button class="sec" onclick="window.close()">Cerrar</button>
-    </div>
-    ${graySvg}
-  </body></html>`);
-  win.document.close();
-};
-
 // ==================== SAVE / LOAD ====================
 const fileLoad=$('file-load');
 $('btn-save').onclick=()=>{const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};const json=JSON.stringify(state,null,2);const blob=new Blob([json],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase();a.download=`${fn}_${(meta.fecha||todayStr()).replace(/\s+/g,'_')}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);};
