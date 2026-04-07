@@ -191,7 +191,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
     <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px">CREAR USUARIO</div>
     <div style="display:flex;gap:4px;flex-wrap:wrap">
       <input class="tb-input" id="new-user" type="text" placeholder="Usuario" style="width:100px;font-size:11px">
-      <input class="tb-input" id="new-pass" type="text" placeholder="Contraseña" style="width:100px;font-size:11px">
+      <input class="tb-input" id="new-pass" type="text" placeholder="Password (vacio = RADIUS)" style="width:140px;font-size:11px">
       <select class="tb-input" id="new-role" style="width:auto;padding:4px 6px;font-size:11px">
         <option value="viewer">Viewer</option>
         <option value="editor">Editor</option>
@@ -429,10 +429,10 @@ async function loadUsers(){
 $('btn-create-user').onclick=async()=>{
   const user=$('new-user').value.trim(),pass=$('new-pass').value,role=$('new-role').value;
   const msg=$('user-msg');msg.style.display='none';
-  if(!user||!pass){msg.textContent='Completá usuario y contraseña';msg.style.color='#f87171';msg.style.display='block';return;}
+  if(!user){msg.textContent='Ingresa un nombre de usuario';msg.style.color='#f87171';msg.style.display='block';return;}
   const r=await fetch('/api/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,pass,role})});
   const d=await r.json();
-  if(d.ok){$('new-user').value='';$('new-pass').value='';msg.textContent='Usuario creado';msg.style.color='var(--green)';msg.style.display='block';loadUsers();}
+  if(d.ok){$('new-user').value='';$('new-pass').value='';msg.textContent='Usuario creado'+(pass?'':' (auth via RADIUS)');msg.style.color='var(--green)';msg.style.display='block';loadUsers();}
   else{msg.textContent=d.error;msg.style.color='#f87171';msg.style.display='block';}
 };
 $('btn-theme').onclick=()=>{currentTheme=currentTheme==='dark'?'light':'dark';applyTheme();};

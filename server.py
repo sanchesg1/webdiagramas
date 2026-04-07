@@ -10,6 +10,32 @@ import os, hashlib, json, time
 from functools import wraps
 from flask import Flask, request, jsonify, send_from_directory, redirect, session, abort
 
+# RADIUS
+try:
+    from pyrad.client import Client
+    from pyrad.dictionary import Dictionary
+    import pyrad.packet
+    PYRAD_OK = True
+except ImportError:
+    PYRAD_OK = False
+
+def radius_auth(username, password):
+    """Intenta autenticar contra RADIUS. Retorna True/False."""
+    if not RADIUS_ENABLED or not PYRAD_OK:
+        return False
+    try:
+        dictpath = os.path.join(os.path.dirname(__file__), 'radius-dictionary')
+        srv = Client(server=RADIUS_HOST, secret=RADIUS_SECRET.encode(),
+                     authport=RADIUS_AUTH_PORT, dict=Dictionary(dictpath))
+        srv.timeout = 5
+        req = srv.CreateAuthPacket(code=pyrad.packet.AccessRequest, User_Name=username)
+        req['User-Password'] = req.PwCrypt(password)
+        reply = srv.SendPacket(req)
+        return reply.code == pyrad.packet.AccessAccept
+    except Exception as e:
+        print(f'  RADIUS error: {e}')
+        return False
+
 # Cargar .env si existe
 if os.path.exists('.env'):
     with open('.env') as f:
@@ -23,13 +49,29 @@ if os.path.exists('.env'):
 HOST = '0.0.0.0'
 PORT = int(os.environ.get('PORT', 8080))
 SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-key-cambiar-en-produccion')
-DATA_DIR = os.environ.get('DATA_DIR', '.')  # En Railway: /app/data
+DATA_DIR = os.environ.get('DATA_DIR', '.')
 DB_FILE = os.path.join(DATA_DIR, 'users.json')
 NODOS_DIR = os.path.join(DATA_DIR, 'nodos')
 PENDING_DIR = os.path.join(DATA_DIR, 'pendientes')
 NOTIF_FILE = os.path.join(DATA_DIR, 'notifications.json')
 DEFAULT_ADMIN = os.environ.get('ADMIN_USER', 'admin')
 DEFAULT_PASS = os.environ.get('ADMIN_PASS', 'admin1234')
+# RADIUS
+RADIUS_HOST = os.environ.get('RADIUS_HOST', '192.168.100.230')
+RADIUS_SECRET = os.environ.get('RADIUS_SECRET', 'RPK3-B523K')
+RADIUS_AUTH_PORT = int(os.environ.get('RADIUS_AUTH_PORT', 1812))
+RADIUS_ENABLED = os.environ.get('RADIUS_ENABLED', 'true').lower() == 'true'
+# RADIUS
+RADIUS_HOST = os.environ.get('RADIUS_HOST', '192.168.100.230')
+RADIUS_SECRET = os.environ.get('RADIUS_SECRET', 'RPK3-B523K')
+RADIUS_AUTH_PORT = int(os.environ.get('RADIUS_AUTH_PORT', 1812))
+RADIUS_ENABLED = os.environ.get('RADIUS_ENABLED', 'true').lower() == 'true'
+# RADIUS (dejar RADIUS_HOST vacío para desactivar)
+RADIUS_HOST = os.environ.get('RADIUS_HOST', '')
+RADIUS_PORT = int(os.environ.get('RADIUS_PORT', 1812))
+RADIUS_SECRET = os.environ.get('RADIUS_SECRET', '')
+RADIUS_TIMEOUT = int(os.environ.get('RADIUS_TIMEOUT', 5))
+RADIUS_DEFAULT_ROLE = os.environ.get('RADIUS_DEFAULT_ROLE', 'viewer')
 # =========================================================
 
 app = Flask(__name__, static_folder=None)
@@ -75,6 +117,45 @@ def add_notif(to_user, msg, details=None):
     })
     save_notifs(notifs)
 
+def radius_auth(username, password):
+    """Authenticate against RADIUS. Returns True/False."""
+    if not RADIUS_ENABLED:
+        return False
+    try:
+        from pyrad.client import Client
+        from pyrad.dictionary import Dictionary
+        from pyrad import packet
+        import socket
+
+        # pyrad needs a dictionary file, create minimal one in memory
+        import tempfile
+        dict_content = """
+ATTRIBUTE\tUser-Name\t1\tstring
+ATTRIBUTE\tUser-Password\t2\tstring
+ATTRIBUTE\tNAS-IP-Address\t4\tipaddr
+ATTRIBUTE\tNAS-Identifier\t32\tstring
+"""
+        dict_file = tempfile.NamedTemporaryFile(mode='w', suffix='.dict', delete=False)
+        dict_file.write(dict_content)
+        dict_file.close()
+
+        srv = Client(server=RADIUS_HOST, secret=RADIUS_SECRET.encode(),
+                     authport=RADIUS_AUTH_PORT,
+                     dict=Dictionary(dict_file.name))
+        srv.timeout = 5
+
+        req = srv.CreateAuthPacket(code=packet.AccessRequest, User_Name=username)
+        req["User-Password"] = req.PwCrypt(password)
+        req["NAS-Identifier"] = "webdiagramas"
+
+        reply = srv.SendPacket(req)
+        os.unlink(dict_file.name)
+
+        return reply.code == packet.AccessAccept
+    except Exception as e:
+        print(f'  RADIUS error: {e}')
+        return False
+
 def init_db():
     if not os.path.exists(DB_FILE):
         users = {
@@ -111,6 +192,37 @@ def admin_required(f):
     return decorated
 
 # ==================== LOGIN ====================
+def radius_auth(username, password):
+    """Intenta autenticar contra RADIUS. Retorna True/False."""
+    if not RADIUS_HOST or not RADIUS_SECRET:
+        return False
+    try:
+        from pyrad.client import Client
+        from pyrad.dictionary import Dictionary
+        from pyrad import packet
+        import io
+
+        # Diccionario RADIUS minimo en memoria
+        dict_str = """\
+ATTRIBUTE\tUser-Name\t1\tstring
+ATTRIBUTE\tUser-Password\t2\tstring
+ATTRIBUTE\tNAS-Identifier\t32\tstring
+"""
+        d = Dictionary(io.StringIO(dict_str))
+        client = Client(server=RADIUS_HOST, authport=RADIUS_PORT,
+                       secret=RADIUS_SECRET.encode(), dict=d)
+        client.timeout = RADIUS_TIMEOUT
+
+        req = client.CreateAuthPacket(code=packet.AccessRequest, User_Name=username)
+        req["User-Password"] = req.PwCrypt(password)
+        req["NAS-Identifier"] = "webdiagramas"
+
+        reply = client.SendPacket(req)
+        return reply.code == packet.AccessAccept
+    except Exception as e:
+        print(f'  RADIUS error: {e}')
+        return False
+
 @app.route('/login')
 def login_page():
     if 'user' in session:
@@ -122,14 +234,31 @@ def api_login():
     data = request.get_json(silent=True) or {}
     user = data.get('user', '').strip()
     password = data.get('pass', '')
+    if not user or not password:
+        return jsonify({'ok': False, 'error': 'Usuario y contraseña requeridos'}), 401
+
     users = load_users()
     u = users.get(user)
-    if not u or u['password'] != hash_pass(password):
-        return jsonify({'ok': False, 'error': 'Usuario o contraseña incorrectos'}), 401
+    if not u:
+        return jsonify({'ok': False, 'error': 'Usuario no encontrado'}), 401
+
+    authenticated = False
+
+    # 1. Intentar RADIUS (si esta habilitado)
+    if RADIUS_ENABLED and radius_auth(user, password):
+        authenticated = True
+
+    # 2. Si RADIUS fallo o esta deshabilitado, intentar password local
+    if not authenticated and u.get('password') and u['password'] == hash_pass(password):
+        authenticated = True
+
+    if not authenticated:
+        return jsonify({'ok': False, 'error': 'Contraseña incorrecta'}), 401
+
     session.permanent = True
     session['user'] = user
     session['role'] = u.get('role', 'viewer')
-    return jsonify({'ok': True, 'user': user, 'role': u.get('role')})
+    return jsonify({'ok': True, 'user': user, 'role': u.get('role', 'viewer')})
 
 @app.route('/api/logout', methods=['POST'])
 def api_logout():
@@ -157,16 +286,18 @@ def api_users_create():
     user = data.get('user', '').strip().lower()
     password = data.get('pass', '')
     role = data.get('role', 'viewer')
-    if not user or not password:
-        return jsonify({'ok': False, 'error': 'Usuario y contraseña requeridos'}), 400
-    if len(password) < 4:
-        return jsonify({'ok': False, 'error': 'Contraseña mínimo 4 caracteres'}), 400
+    if not user:
+        return jsonify({'ok': False, 'error': 'Usuario requerido'}), 400
+    if password and len(password) < 4:
+        return jsonify({'ok': False, 'error': 'Contraseña minimo 4 caracteres'}), 400
+    if not password and not RADIUS_ENABLED:
+        return jsonify({'ok': False, 'error': 'Contraseña requerida (RADIUS no habilitado)'}), 400
     if role not in ('admin', 'editor', 'viewer'):
         role = 'viewer'
     users = load_users()
     if user in users:
         return jsonify({'ok': False, 'error': 'El usuario ya existe'}), 409
-    users[user] = {'password': hash_pass(password), 'role': role, 'created': time.strftime('%Y-%m-%d %H:%M')}
+    users[user] = {'password': hash_pass(password) if password else '', 'role': role, 'created': time.strftime('%Y-%m-%d %H:%M')}
     save_users(users)
     return jsonify({'ok': True})
 
@@ -474,5 +605,10 @@ if __name__ == '__main__':
     init_db()
     print(f'\n  Creador de Diagramas · Server')
     print(f'  http://{HOST}:{PORT}')
-    print(f'  Usuarios: {DB_FILE}\n')
+    print(f'  Usuarios: {DB_FILE}')
+    if RADIUS_HOST:
+        print(f'  RADIUS: {RADIUS_HOST}:{RADIUS_PORT} (rol default: {RADIUS_DEFAULT_ROLE})')
+    else:
+        print(f'  RADIUS: desactivado (solo auth local)')
+    print()
     app.run(host=HOST, port=PORT, debug=False, threaded=True)
