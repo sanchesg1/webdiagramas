@@ -66,6 +66,7 @@ select.panel-input{color:#e8e8e8}
       <span id="user-info" style="color:#8b8b8e;font-size:12px"></span>
       <a class="hdr-btn" href="admin.html" id="create-link" style="display:none">Crear diagrama</a>
       <button class="hdr-btn" id="btn-notif" style="display:none" onclick="openPanel('notif');loadNotifs()">Notificaciones <span class="badge" id="notif-badge">0</span></button>
+      <button class="hdr-btn" id="btn-pending" style="display:none" onclick="openPanel('pending');loadPending()">Pendientes <span class="badge" id="pending-badge">0</span></button>
       <button class="hdr-btn" id="btn-users" style="display:none" onclick="openPanel('users');loadUsers()">Usuarios</button>
       <button class="hdr-btn danger" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesion</button>
     </div>
@@ -105,6 +106,37 @@ select.panel-input{color:#e8e8e8}
     <div id="user-msg" style="font-size:11px;margin-top:8px;display:none"></div>
   </div>
   <button class="close-btn" onclick="closeAllPanels()">Cerrar</button>
+</div>
+
+<!-- Panel Pendientes -->
+<div class="panel-box" id="panel-pending" style="width:480px">
+  <h3>Revisiones pendientes</h3>
+  <div id="pending-list"></div>
+  <div id="pending-empty" style="font-size:12px;color:#6b6b6e;padding:16px 0;text-align:center">Sin pendientes</div>
+  <button class="close-btn" onclick="closeAllPanels()">Cerrar</button>
+</div>
+
+<!-- Reject modal -->
+<div id="reject-overlay" style="display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5)" onclick="closeRejectModal()"></div>
+<div id="reject-modal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:120;background:#333438;border:1px solid #3e3f43;border-radius:16px;padding:24px;width:420px;max-width:calc(100vw - 32px);box-shadow:0 16px 48px rgba(0,0,0,.4)">
+  <h3 style="color:#f87171;font-size:15px;margin-bottom:12px">Rechazar diagrama</h3>
+  <div style="font-size:12px;color:#8b8b8e;margin-bottom:10px" id="reject-info"></div>
+  <textarea id="reject-reason" class="panel-input" placeholder="Motivo del rechazo..." style="width:100%;height:80px;resize:vertical;font-size:12px" maxlength="300"></textarea>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+    <span id="reject-counter" style="font-size:10px;color:#6b6b6e">300 caracteres disponibles</span>
+    <div style="display:flex;gap:6px">
+      <button class="hdr-btn" onclick="closeRejectModal()">Cancelar</button>
+      <button class="hdr-btn danger" id="reject-confirm-btn">Rechazar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Diff modal -->
+<div id="diff-overlay" style="display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5)" onclick="closeDiffModal()"></div>
+<div id="diff-modal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:120;background:#333438;border:1px solid #3e3f43;border-radius:16px;padding:24px;width:520px;max-width:calc(100vw - 32px);max-height:80vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.4)">
+  <h3 style="color:#a78bfa;font-size:15px;margin-bottom:12px">Cambios realizados</h3>
+  <div id="diff-content" style="font-size:12px;line-height:1.8"></div>
+  <button class="hdr-btn" onclick="closeDiffModal()" style="margin-top:14px">Cerrar</button>
 </div>
 
 <script>
@@ -189,8 +221,68 @@ fetch('/api/me').then(r=>r.json()).then(d=>{
   }
   if(d.role==='admin'){
     document.getElementById('btn-users').style.display='';
+    document.getElementById('btn-pending').style.display='';
+    loadPending();setInterval(()=>{fetch('/api/pending').then(r=>r.json()).then(list=>updatePendingBadge(list.length)).catch(()=>{});},30000);
   }
 }).catch(()=>{});
+
+// ==================== PENDIENTES ====================
+async function loadPending(){
+  try{const r=await fetch('/api/pending');if(!r.ok)return;const list=await r.json();
+  const el=document.getElementById('pending-list');el.innerHTML='';
+  document.getElementById('pending-empty').style.display=list.length?'none':'block';
+  list.forEach(p=>{
+    const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #3e3f43';
+    row.innerHTML=`<div><div style="font-weight:600;color:#f5f5f5;font-size:13px">${p.nodo||p.filename}</div><div style="font-size:10px;color:#6b6b6e;margin-top:3px">Por <span style="color:#b0b0b3">${p.user}</span> · ${p.timestamp} · ${p.devices} equipos · ${p.connections} links</div></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="hdr-btn" style="font-size:11px;padding:4px 12px;color:#34d399;border-color:#34d39933" onclick="approvePending('${p.id}')">Aprobar</button><button class="hdr-btn danger" style="font-size:11px;padding:4px 12px" onclick="openRejectModal('${p.id}','${(p.nodo||p.filename).replace(/'/g,"\\'")}')">Rechazar</button><button class="hdr-btn" style="font-size:11px;padding:4px 12px" onclick="previewPending('${p.id}')">Ver</button><button class="hdr-btn" style="font-size:11px;padding:4px 12px" onclick="showDiff('${p.id}')">Cambios</button></div>`;
+    el.appendChild(row);
+  });
+  updatePendingBadge(list.length);
+  }catch(e){}
+}
+async function approvePending(id){if(!confirm('Aprobar este diagrama?'))return;const r=await fetch('/api/pending/'+id+'/approve',{method:'POST'});const d=await r.json();if(d.ok){loadPending();discoverNodos();}else alert(d.error);}
+function previewPending(id){window.open('/viewer.html?pending='+id,'_blank');}
+function updatePendingBadge(n){const b=document.getElementById('pending-badge');b.textContent=n;b.style.display=n>0?'inline':'none';}
+
+// ==================== REJECT MODAL ====================
+let rejectingId=null;
+const rejectReason=document.getElementById('reject-reason');
+const rejectCounter=document.getElementById('reject-counter');
+rejectReason.oninput=()=>{const left=300-rejectReason.value.length;rejectCounter.textContent=left+' caracteres disponibles';rejectCounter.style.color=left<30?'#f87171':'#6b6b6e';};
+function openRejectModal(id,name){rejectingId=id;rejectReason.value='';rejectCounter.textContent='300 caracteres disponibles';document.getElementById('reject-info').textContent='Diagrama: '+name;document.getElementById('reject-modal').style.display='block';document.getElementById('reject-overlay').style.display='block';}
+function closeRejectModal(){rejectingId=null;document.getElementById('reject-modal').style.display='none';document.getElementById('reject-overlay').style.display='none';}
+document.getElementById('reject-confirm-btn').onclick=async()=>{
+  if(!rejectingId)return;
+  const reason=rejectReason.value.trim();
+  if(!reason){alert('Escribi un motivo');return;}
+  const r=await fetch('/api/pending/'+rejectingId+'/reject',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
+  const d=await r.json();if(d.ok){closeRejectModal();loadPending();}else alert(d.error);
+};
+
+// ==================== DIFF MODAL ====================
+function closeDiffModal(){document.getElementById('diff-modal').style.display='none';document.getElementById('diff-overlay').style.display='none';}
+async function showDiff(id){
+  const dc=document.getElementById('diff-content');
+  dc.innerHTML='<span style="color:#6b6b6e">Comparando...</span>';
+  document.getElementById('diff-modal').style.display='block';
+  document.getElementById('diff-overlay').style.display='block';
+  try{
+    const r=await fetch('/api/pending/'+id+'/diff');const d=await r.json();
+    if(d.is_new){dc.innerHTML='<div style="color:#34d399">Diagrama nuevo — no existe version anterior.</div>';return;}
+    const c=d.changes;let html='';
+    if(c.total_changes===0){html='<div style="color:#6b6b6e">Sin cambios detectados.</div>';}
+    else{
+      html+=`<div style="margin-bottom:8px;color:#b0b0b3;font-weight:600">${c.total_changes} cambio${c.total_changes>1?'s':''} detectado${c.total_changes>1?'s':''}:</div>`;
+      if(c.added_devices.length) html+=`<div style="color:#34d399">+ Equipos agregados: ${c.added_devices.join(', ')}</div>`;
+      if(c.removed_devices.length) html+=`<div style="color:#f87171">- Equipos eliminados: ${c.removed_devices.join(', ')}</div>`;
+      c.modified_devices.forEach(m=>{html+=`<div style="color:#fbbf24">${m.label}: ${m.changes.join(', ')}</div>`;});
+      if(c.added_connections) html+=`<div style="color:#34d399">+ ${c.added_connections} conexion${c.added_connections>1?'es':''} nueva${c.added_connections>1?'s':''}</div>`;
+      if(c.removed_connections) html+=`<div style="color:#f87171">- ${c.removed_connections} conexion${c.removed_connections>1?'es':''} eliminada${c.removed_connections>1?'s':''}</div>`;
+      if(c.modified_connections) html+=`<div style="color:#fbbf24">${c.modified_connections} conexion${c.modified_connections>1?'es':''} modificada${c.modified_connections>1?'s':''}</div>`;
+      if(c.meta_changes.length) html+='<div style="margin-top:6px;color:#b0b0b3">Info nodo:</div>'+c.meta_changes.map(m=>`<div style="color:#fbbf24;padding-left:8px">· ${m}</div>`).join('');
+    }
+    dc.innerHTML=html;
+  }catch(e){dc.innerHTML='<span style="color:#f87171">Error: '+e.message+'</span>';}
+}
 
 // ==================== NOTIFICACIONES ====================
 async function loadNotifs(){
