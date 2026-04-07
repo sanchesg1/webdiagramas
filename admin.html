@@ -736,6 +736,8 @@ applyTheme();render();applyTx();updMeta();
     console.log('Loaded OK:',devices.length,'devices');
   }catch(e){console.error('Auto-load error:',e);alert('Error al cargar: '+e.message);}
 })();
+// Heartbeat
+setInterval(()=>{fetch('/api/heartbeat',{method:'POST'}).catch(()=>{});},30000);
 </script>
 </body>
 </html>

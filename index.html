@@ -311,7 +311,9 @@ async function loadUsers(){
   users.forEach(u=>{
     const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #3e3f43';
     const info=document.createElement('div');
-    info.innerHTML=`<span style="font-weight:600;color:#f5f5f5">${u.user}</span><div style="font-size:10px;color:#6b6b6e">${u.created||''}</div>`;
+    const dot=u.online?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px" title="Conectado"></span>':'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:6px" title="Desconectado"></span>';
+    const lastLogin=u.last_login?'<span style="color:#6b6b6e"> · Ultimo ingreso: '+u.last_login+'</span>':'';
+    info.innerHTML=`<div style="display:flex;align-items:center">${dot}<span style="font-weight:600;color:#f5f5f5">${u.user}</span></div><div style="font-size:10px;color:#6b6b6e">${u.created||''}${lastLogin}</div>`;
     const acts=document.createElement('div');acts.style.cssText='display:flex;gap:6px;align-items:center';
     const sel=document.createElement('select');sel.className='panel-input';sel.style.cssText='font-size:10px;padding:3px 6px;width:auto';
     ['admin','editor','viewer'].forEach(role=>{const opt=document.createElement('option');opt.value=role;opt.textContent=role.toUpperCase();if(u.role===role)opt.selected=true;sel.appendChild(opt);});
@@ -331,6 +333,8 @@ document.getElementById('btn-create-user').onclick=async()=>{
   if(d.ok){document.getElementById('new-user').value='';document.getElementById('new-pass').value='';msg.textContent='Usuario creado'+(pass?'':' (auth via RADIUS)');msg.style.color='#34d399';msg.style.display='block';loadUsers();}
   else{msg.textContent=d.error;msg.style.color='#f87171';msg.style.display='block';}
 };
+// Heartbeat
+setInterval(()=>{fetch('/api/heartbeat',{method:'POST'}).catch(()=>{});},30000);
 </script>
 </body>
 </html>

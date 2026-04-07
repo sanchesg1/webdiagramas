@@ -258,10 +258,17 @@ def api_login():
     session.permanent = True
     session['user'] = user
     session['role'] = u.get('role', 'viewer')
+    # Track last login
+    u['last_login'] = time.strftime('%Y-%m-%d %H:%M')
+    save_users(users)
+    # Mark online
+    update_heartbeat(user)
     return jsonify({'ok': True, 'user': user, 'role': u.get('role', 'viewer')})
 
 @app.route('/api/logout', methods=['POST'])
 def api_logout():
+    if 'user' in session:
+        remove_heartbeat(session['user'])
     session.clear()
     return jsonify({'ok': True})
 
@@ -270,14 +277,59 @@ def api_logout():
 def api_me():
     users = load_users()
     u = users.get(session['user'], {})
+    update_heartbeat(session['user'])
     return jsonify({'user': session['user'], 'role': u.get('role', 'viewer')})
 
+@app.route('/api/heartbeat', methods=['POST'])
+@login_required
+def api_heartbeat():
+    update_heartbeat(session['user'])
+    return jsonify({'ok': True})
+
 # ==================== GESTIÓN DE USUARIOS ====================
+SESSIONS_FILE = os.path.join(DATA_DIR, 'sessions.json')
+
+def load_sessions():
+    if os.path.exists(SESSIONS_FILE):
+        try:
+            with open(SESSIONS_FILE, 'r') as f:
+                return json.load(f)
+        except:
+            return {}
+    return {}
+
+def save_sessions(sessions):
+    with open(SESSIONS_FILE, 'w') as f:
+        json.dump(sessions, f)
+
+def update_heartbeat(username):
+    sessions = load_sessions()
+    sessions[username] = time.time()
+    save_sessions(sessions)
+
+def remove_heartbeat(username):
+    sessions = load_sessions()
+    sessions.pop(username, None)
+    save_sessions(sessions)
+
 @app.route('/api/users', methods=['GET'])
 @admin_required
 def api_users_list():
     users = load_users()
-    return jsonify([{'user': n, 'role': d.get('role', 'viewer'), 'created': d.get('created', '')} for n, d in users.items()])
+    sessions = load_sessions()
+    now = time.time()
+    result = []
+    for n, d in users.items():
+        last_seen = sessions.get(n, 0)
+        online = (now - last_seen) < 90  # online si heartbeat < 90s
+        result.append({
+            'user': n,
+            'role': d.get('role', 'viewer'),
+            'created': d.get('created', ''),
+            'last_login': d.get('last_login', ''),
+            'online': online
+        })
+    return jsonify(result)
 
 @app.route('/api/users', methods=['POST'])
 @admin_required
@@ -584,7 +636,7 @@ def api_notif_count():
     return jsonify({'count': count})
 
 # ==================== ARCHIVOS ESTÁTICOS ====================
-BLOCKED = {'server.py', 'users.json', 'notifications.json', '.gitignore', 'login.html', '.env'}
+BLOCKED = {'server.py', 'users.json', 'notifications.json', 'sessions.json', '.gitignore', 'login.html', '.env'}
 
 @app.route('/<path:filename>')
 def serve_static(filename):

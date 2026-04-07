@@ -339,6 +339,8 @@ if(pendingId){
   }).then(data=>{loadState(data);emptyState.style.display='none';
   }).catch(err=>{$('load-status').textContent='Error: '+err.message;$('load-status').style.color='#b07a7a';});
 } else {$('load-status').textContent='No se especificó un nodo.';}
+// Heartbeat
+setInterval(()=>{fetch('/api/heartbeat',{method:'POST'}).catch(()=>{});},30000);
 </script>
 </body>
 </html>
