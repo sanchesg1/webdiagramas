@@ -71,6 +71,9 @@ select.panel-input{color:#e8e8e8}
       <button class="hdr-btn danger" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesion</button>
     </div>
   </div>
+  <div style="margin-bottom:20px">
+    <input type="text" id="search-input" placeholder="Buscar nodo..." style="width:100%;background:#333438;border:1px solid #3e3f43;border-radius:10px;padding:12px 18px;font-size:14px;font-family:inherit;color:#e8e8e8;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#a78bfa'" onblur="this.style.borderColor='#3e3f43'">
+  </div>
   <div id="loading" class="loading"><div class="spinner"></div><br>Buscando nodos...</div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" style="display:none"></div>
@@ -143,6 +146,8 @@ select.panel-input{color:#e8e8e8}
 const grid=document.getElementById('grid');
 const empty=document.getElementById('empty');
 const loading=document.getElementById('loading');
+const searchInput=document.getElementById('search-input');
+let allNodos=[];
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
@@ -154,9 +159,10 @@ function renderCards(nodos){
   grid.innerHTML='';
   if(!nodos.length){
     empty.style.display='block';
-    empty.innerHTML='No se encontraron archivos en <code>/nodos/</code><br><br>Crea diagramas desde el <a href="admin.html">editor</a>, guardalos como .json<br>y copialos a la carpeta <code>nodos/</code>';
+    empty.innerHTML=allNodos.length?'Sin resultados para esa busqueda.':'No se encontraron archivos en <code>/nodos/</code><br><br>Crea diagramas desde el <a href="admin.html">editor</a>, guardalos como .json<br>y copialos a la carpeta <code>nodos/</code>';
     return;
   }
+  empty.style.display='none';
   nodos.forEach(n=>{
     const a=document.createElement('a');a.className='card';
     a.href='viewer.html?nodo='+encodeURIComponent(n.file);
@@ -201,6 +207,7 @@ async function discoverNodos(){
     });
     const nodos=await Promise.all(promises);
     nodos.sort((a,b)=>a.name.localeCompare(b.name));
+    allNodos=nodos;
     loading.style.display='none';
     renderCards(nodos);
   }catch(err){
@@ -210,6 +217,16 @@ async function discoverNodos(){
   }
 }
 discoverNodos();
+// Live search
+searchInput.oninput=()=>{
+  const q=searchInput.value.toLowerCase().trim();
+  if(!q){renderCards(allNodos);return;}
+  const filtered=allNodos.filter(n=>{
+    const haystack=(n.name+' '+n.editor+' '+n.file).toLowerCase();
+    return q.split(/\s+/).every(word=>haystack.includes(word));
+  });
+  renderCards(filtered);
+};
 
 // ==================== ROLE CHECK ====================
 fetch('/api/me').then(r=>r.json()).then(d=>{
