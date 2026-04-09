@@ -426,6 +426,36 @@ def serve_nodos_dir():
     links = ''.join(f'<a href="{f}">{f}</a><br>' for f in sorted(files))
     return f'<html><body>{links}</body></html>'
 
+# ==================== HISTORIAL ====================
+HISTORY_FILE = os.path.join(DATA_DIR, 'history.json')
+
+def load_history():
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, 'r') as f:
+                return json.load(f)
+        except:
+            return []
+    return []
+
+def save_history(history):
+    with open(HISTORY_FILE, 'w') as f:
+        json.dump(history, f, indent=2)
+
+def add_history(action, user, filename, details=None):
+    history = load_history()
+    history.append({
+        'action': action,
+        'user': user,
+        'filename': filename,
+        'details': details or '',
+        'timestamp': time.strftime('%Y-%m-%d %H:%M')
+    })
+    # Mantener solo los ultimos 200 registros
+    if len(history) > 200:
+        history = history[-200:]
+    save_history(history)
+
 # ==================== GUARDAR DIAGRAMAS ====================
 @app.route('/api/save', methods=['POST'])
 @login_required
@@ -445,12 +475,12 @@ def api_save():
     role = users.get(session['user'], {}).get('role', 'viewer')
 
     if role == 'admin':
-        # Admin guarda directo en nodos/
         with open(os.path.join(NODOS_DIR, filename), 'w') as f:
             json.dump(diagram, f, indent=2)
+        nodo_name = diagram.get('meta', {}).get('nodo', filename)
+        add_history('actualizado', session['user'], filename, f'Diagrama "{nodo_name}" actualizado directamente')
         return jsonify({'ok': True, 'status': 'saved', 'msg': 'Guardado en nodos/'})
     elif role == 'editor':
-        # Editor guarda como pendiente
         os.makedirs(PENDING_DIR, exist_ok=True)
         pending_name = f"{int(time.time())}_{session['user']}_{filename}"
         pending_data = {
@@ -461,9 +491,40 @@ def api_save():
         }
         with open(os.path.join(PENDING_DIR, pending_name), 'w') as f:
             json.dump(pending_data, f, indent=2)
+        nodo_name = diagram.get('meta', {}).get('nodo', filename)
+        add_history('pendiente', session['user'], filename, f'"{nodo_name}" enviado para aprobacion')
         return jsonify({'ok': True, 'status': 'pending', 'msg': 'Enviado para aprobación'})
     else:
         return jsonify({'ok': False, 'error': 'Sin permisos'}), 403
+
+# ==================== ELIMINAR NODO ====================
+@app.route('/api/delete-nodo', methods=['POST'])
+@admin_required
+def api_delete_nodo():
+    data = request.get_json(silent=True) or {}
+    filename = data.get('filename', '')
+    if not filename:
+        return jsonify({'ok': False, 'error': 'Falta filename'}), 400
+    path = os.path.join(NODOS_DIR, filename)
+    if not os.path.exists(path):
+        return jsonify({'ok': False, 'error': 'No encontrado'}), 404
+    nodo_name = filename
+    try:
+        with open(path) as f:
+            d = json.load(f)
+        nodo_name = d.get('meta', {}).get('nodo', filename)
+    except:
+        pass
+    os.remove(path)
+    add_history('eliminado', session['user'], filename, f'Diagrama "{nodo_name}" eliminado')
+    return jsonify({'ok': True})
+
+@app.route('/api/history', methods=['GET'])
+@admin_required
+def api_history():
+    history = load_history()
+    history.reverse()
+    return jsonify(history[:100])
 
 # ==================== PENDIENTES (solo admin) ====================
 @app.route('/api/pending', methods=['GET'])
@@ -511,6 +572,7 @@ def api_pending_approve(pid):
         details={'approved_by': session['user'], 'filename': filename, 'nodo': nodo_name}
     )
     os.remove(path)
+    add_history('aprobado', session['user'], filename, f'Diagrama "{nodo_name}" de {data.get("user","")} aprobado')
     return jsonify({'ok': True, 'msg': f'{filename} aprobado y guardado'})
 
 @app.route('/api/pending/<pid>/reject', methods=['POST'])
@@ -530,6 +592,7 @@ def api_pending_reject(pid):
         details={'reason': reason, 'rejected_by': session['user'], 'filename': pending.get('filename', ''), 'nodo': nodo_name}
     )
     os.remove(path)
+    add_history('rechazado', session['user'], pending.get('filename', ''), f'Diagrama "{nodo_name}" de {pending.get("user","")} rechazado. Motivo: {reason}')
     return jsonify({'ok': True, 'msg': 'Rechazado'})
 
 @app.route('/api/pending/<pid>/preview', methods=['GET'])
@@ -636,7 +699,7 @@ def api_notif_count():
     return jsonify({'count': count})
 
 # ==================== ARCHIVOS ESTÁTICOS ====================
-BLOCKED = {'server.py', 'users.json', 'notifications.json', 'sessions.json', '.gitignore', 'login.html', '.env'}
+BLOCKED = {'server.py', 'users.json', 'notifications.json', 'sessions.json', 'history.json', '.gitignore', 'login.html', '.env'}
 
 @app.route('/<path:filename>')
 def serve_static(filename):
