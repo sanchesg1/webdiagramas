@@ -67,15 +67,15 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select
   <span class="sep">│</span>
   <a class="tb-btn" href="index.html">Volver al menu</a>
   <a class="tb-btn" id="btn-edit" href="#" style="display:none;color:#2a2b2e;text-decoration:none;font-weight:600">Editar</a>
-  <div style="position:relative">
+  <div style="position:relative" id="search-wrap">
     <input type="text" id="dev-search" placeholder="Buscar equipo..." style="background:#fff;border:1px solid #d0d3d8;border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;color:#2a2b2e;outline:none;width:180px;transition:border-color .2s" onfocus="this.style.borderColor='#a78bfa'" onblur="setTimeout(()=>{this.style.borderColor='#d0d3d8';document.getElementById('search-results').style.display='none'},200)">
-    <div id="search-results" style="display:none;position:absolute;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #d0d3d8;border-radius:10px;width:260px;max-height:240px;overflow-y:auto;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.15)"></div>
   </div>
   <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
   <div class="spacer"></div>
   <span class="status" id="status-bar"></span>
   <button class="tb-btn" id="btn-logout" style="color:#c44a4a;font-size:11px" title="Cerrar sesion">Salir</button>
 </div>
+<div id="search-results" style="display:none;position:fixed;background:#fff;border:1px solid #d0d3d8;border-radius:10px;width:280px;max-height:300px;overflow-y:auto;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.2)"></div>
 <div id="canvas-wrap">
   <svg id="canvas-svg"></svg>
   <div id="canvas-dom">
@@ -362,6 +362,10 @@ devSearch.oninput=()=>{
     const hay=(d.label+' '+(d.type||'')).toLowerCase();
     return q.split(/\s+/).every(w=>hay.includes(w));
   });
+  // Position dropdown under input
+  const rect=devSearch.getBoundingClientRect();
+  searchResults.style.top=(rect.bottom+4)+'px';
+  searchResults.style.left=rect.left+'px';
   if(!matches.length){
     searchResults.innerHTML='<div style="padding:10px 12px;font-size:11px;color:#8b8b8e">Sin resultados</div>';
     searchResults.style.display='block';return;
