@@ -67,6 +67,7 @@ select.panel-input{color:#e8e8e8}
       <a class="hdr-btn" href="admin.html" id="create-link" style="display:none">Crear diagrama</a>
       <button class="hdr-btn" id="btn-notif" style="display:none" onclick="openPanel('notif');loadNotifs()">Notificaciones <span class="badge" id="notif-badge">0</span></button>
       <button class="hdr-btn" id="btn-pending" style="display:none" onclick="openPanel('pending');loadPending()">Pendientes <span class="badge" id="pending-badge">0</span></button>
+      <button class="hdr-btn" id="btn-history" style="display:none" onclick="openPanel('history');loadHistory()">Historial</button>
       <button class="hdr-btn" id="btn-users" style="display:none" onclick="openPanel('users');loadUsers()">Usuarios</button>
       <button class="hdr-btn danger" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login')">Cerrar sesion</button>
     </div>
@@ -119,6 +120,14 @@ select.panel-input{color:#e8e8e8}
   <button class="close-btn" onclick="closeAllPanels()">Cerrar</button>
 </div>
 
+<!-- Panel Historial -->
+<div class="panel-box" id="panel-history" style="width:500px">
+  <h3>Historial de cambios</h3>
+  <div id="history-list"></div>
+  <div id="history-empty" style="font-size:12px;color:#6b6b6e;padding:16px 0;text-align:center">Sin registros</div>
+  <button class="close-btn" onclick="closeAllPanels()">Cerrar</button>
+</div>
+
 <!-- Reject modal -->
 <div id="reject-overlay" style="display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5)" onclick="closeRejectModal()"></div>
 <div id="reject-modal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:120;background:#333438;border:1px solid #3e3f43;border-radius:16px;padding:24px;width:420px;max-width:calc(100vw - 32px);box-shadow:0 16px 48px rgba(0,0,0,.4)">
@@ -148,6 +157,7 @@ const empty=document.getElementById('empty');
 const loading=document.getElementById('loading');
 const searchInput=document.getElementById('search-input');
 let allNodos=[];
+let currentRole='';
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
@@ -164,6 +174,7 @@ function renderCards(nodos){
   }
   empty.style.display='none';
   nodos.forEach(n=>{
+    const card=document.createElement('div');card.style.cssText='position:relative';
     const a=document.createElement('a');a.className='card';
     a.href='viewer.html?nodo='+encodeURIComponent(n.file);
     a.target='_blank';
@@ -174,7 +185,17 @@ function renderCards(nodos){
         ${n.fecha?'<div>Actualizado: <span>'+esc(n.fecha)+'</span></div>':''}
       </div>
     `;
-    grid.appendChild(a);
+    card.appendChild(a);
+    if(currentRole==='admin'){
+      const del=document.createElement('button');
+      del.style.cssText='position:absolute;top:10px;right:10px;background:transparent;border:1px solid #3e3f43;border-radius:6px;padding:3px 8px;font-size:10px;color:#f87171;cursor:pointer;font-family:inherit;z-index:2;transition:all .15s';
+      del.textContent='Eliminar';
+      del.onmouseenter=()=>{del.style.background='#f8717122';};
+      del.onmouseleave=()=>{del.style.background='transparent';};
+      del.onclick=e=>{e.preventDefault();e.stopPropagation();deleteNodo(n.file,n.name);};
+      card.appendChild(del);
+    }
+    grid.appendChild(card);
   });
 }
 
@@ -230,6 +251,7 @@ searchInput.oninput=()=>{
 
 // ==================== ROLE CHECK ====================
 fetch('/api/me').then(r=>r.json()).then(d=>{
+  currentRole=d.role;
   document.getElementById('user-info').textContent=d.user+(d.role==='admin'?' (admin)':d.role==='editor'?' (editor)':'');
   if(d.role==='admin'||d.role==='editor'){
     document.getElementById('create-link').style.display='inline-block';
@@ -238,8 +260,11 @@ fetch('/api/me').then(r=>r.json()).then(d=>{
   }
   if(d.role==='admin'){
     document.getElementById('btn-users').style.display='';
+    document.getElementById('btn-history').style.display='';
     document.getElementById('btn-pending').style.display='';
     loadPending();setInterval(()=>{fetch('/api/pending').then(r=>r.json()).then(list=>updatePendingBadge(list.length)).catch(()=>{});},30000);
+    // Re-render cards with delete buttons
+    if(allNodos.length) renderCards(allNodos);
   }
 }).catch(()=>{});
 
@@ -350,6 +375,30 @@ document.getElementById('btn-create-user').onclick=async()=>{
   if(d.ok){document.getElementById('new-user').value='';document.getElementById('new-pass').value='';msg.textContent='Usuario creado'+(pass?'':' (auth via RADIUS)');msg.style.color='#34d399';msg.style.display='block';loadUsers();}
   else{msg.textContent=d.error;msg.style.color='#f87171';msg.style.display='block';}
 };
+// ==================== ELIMINAR NODO ====================
+async function deleteNodo(file,name){
+  if(!confirm('Eliminar el diagrama "'+name+'"?\n\nEsta accion no se puede deshacer.'))return;
+  const r=await fetch('/api/nodos/'+encodeURIComponent(file),{method:'DELETE'});
+  const d=await r.json();
+  if(d.ok){allNodos=allNodos.filter(n=>n.file!==file);renderCards(allNodos);}
+  else alert(d.error||'Error al eliminar');
+}
+
+// ==================== HISTORIAL ====================
+async function loadHistory(){
+  try{const r=await fetch('/api/history');if(!r.ok)return;const list=await r.json();
+  const el=document.getElementById('history-list');el.innerHTML='';
+  document.getElementById('history-empty').style.display=list.length?'none':'block';
+  const colors={actualizado:'#a78bfa',aprobado:'#34d399',rechazado:'#f87171',eliminado:'#f87171',pendiente:'#fbbf24'};
+  list.forEach(h=>{
+    const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #3e3f43';
+    const c=colors[h.action]||'#8b8b8e';
+    row.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:start"><div><span style="color:${c};font-weight:600;font-size:12px;text-transform:uppercase">${h.action}</span><span style="color:#8b8b8e;font-size:11px;margin-left:8px">por ${h.user}</span></div><span style="color:#6b6b6e;font-size:10px">${h.timestamp}</span></div><div style="font-size:11px;color:#b0b0b3;margin-top:4px">${esc(h.details||h.filename)}</div>`;
+    el.appendChild(row);
+  });
+  }catch(e){}
+}
+
 // Heartbeat
 setInterval(()=>{fetch('/api/heartbeat',{method:'POST'}).catch(()=>{});},30000);
 </script>
