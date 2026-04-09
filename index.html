@@ -378,7 +378,7 @@ document.getElementById('btn-create-user').onclick=async()=>{
 // ==================== ELIMINAR NODO ====================
 async function deleteNodo(file,name){
   if(!confirm('Eliminar el diagrama "'+name+'"?\n\nEsta accion no se puede deshacer.'))return;
-  const r=await fetch('/api/nodos/'+encodeURIComponent(file),{method:'DELETE'});
+  const r=await fetch('/api/delete-nodo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file})});
   const d=await r.json();
   if(d.ok){allNodos=allNodos.filter(n=>n.file!==file);renderCards(allNodos);}
   else alert(d.error||'Error al eliminar');
