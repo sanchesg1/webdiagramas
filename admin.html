@@ -768,18 +768,20 @@ function svgToGrayscale(svgStr){
 const fileLoad=$('file-load');
 $('btn-save').onclick=()=>{const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};const json=JSON.stringify(state,null,2);const blob=new Blob([json],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase();a.download=`${fn}_${(meta.fecha||todayStr()).replace(/\s+/g,'_')}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);};
 // Actualizar al servidor
+var loadedFilename=null; // Track which file we're editing
 $('btn-publish').onclick=async()=>{
-  if(!devices.length){alert('Agregá al menos un equipo.');return;}
+  if(!devices.length){alert('Agrega al menos un equipo.');return;}
   const meta=getMeta();const state={version:3,theme:currentTheme,meta,devices,connections,nextId,colorIdx,zoom,panX,panY,metaPos,metaSize};
-  const fn=(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase()+'_'+(meta.fecha||todayStr()).replace(/\s+/g,'_')+'.json';
+  const fn=loadedFilename||(meta.nodo||'diagrama').replace(/\s+/g,'_').toUpperCase()+'.json';
   try{
     const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:fn,diagram:state})});
     const d=await r.json();
     if(d.ok){
+      loadedFilename=fn;
       if(d.status==='saved') alert('Diagrama actualizado en el servidor.');
-      else if(d.status==='pending') alert('Enviado para aprobación del administrador.');
+      else if(d.status==='pending') alert('Enviado para aprobacion del administrador.');
     } else alert('Error: '+(d.error||'desconocido'));
-  }catch(e){alert('Error de conexión: '+e.message);}
+  }catch(e){alert('Error de conexion: '+e.message);}
 };
 $('btn-load').onclick=()=>fileLoad.click();
 fileLoad.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{
@@ -817,6 +819,7 @@ applyTheme();render();applyTx();updMeta();
     if(s.metaSize)metaSize={w:s.metaSize.w||300,h:s.metaSize.h||80};
     if(s.meta){metaNodo.value=s.meta.nodo||'';metaEditor.value=s.meta.editor||'';metaFecha.value=s.meta.fecha||todayStr();metaLinkLabel.value=s.meta.linkLabel||'';metaLinkUrl.value=s.meta.linkUrl||'';}
     if(s.theme){currentTheme=s.theme;applyTheme();}applyTx();render();updMeta();
+    loadedFilename=loadFile;
     console.log('Loaded OK:',devices.length,'devices');
   }catch(e){console.error('Auto-load error:',e);alert('Error al cargar: '+e.message);}
 })();

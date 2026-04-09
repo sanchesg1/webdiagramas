@@ -177,7 +177,6 @@ function renderCards(nodos){
     const card=document.createElement('div');card.style.cssText='position:relative';
     const a=document.createElement('a');a.className='card';
     a.href='viewer.html?nodo='+encodeURIComponent(n.file);
-    a.target='_blank';
     a.innerHTML=`
       <div class="name">${esc(n.name)}</div>
       <div class="meta">
