@@ -26,6 +26,13 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select
 .spacer{flex:1}
 #toolbar .status{color:#6b6b6e;font-size:10px}
 .nodo-name{color:#2a2b2e;font-weight:500;font-size:13px}
+.device.highlighted{box-shadow:0 0 0 3px #a78bfa,0 0 20px #a78bfa66!important;border-color:#a78bfa!important;z-index:5}
+.search-item{padding:8px 12px;cursor:pointer;font-size:12px;color:#e8e8e8;border-bottom:1px solid #3e3f43;transition:background .1s}
+.search-item:hover{background:#3e3f43}
+.search-item:last-child{border-bottom:none}
+.search-item .s-name{font-weight:600;color:#f5f5f5}
+.search-item .s-type{font-size:10px;color:#8b8b8e;margin-left:6px}
+.search-item .s-ports{font-size:10px;color:#6b6b6e;margin-top:2px}
 #canvas-wrap{flex:1;overflow:hidden;position:relative;background:var(--bg);transition:background .3s;cursor:grab}
 #canvas-wrap.dragging{cursor:grabbing}
 #canvas-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -60,6 +67,10 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select
   <span class="sep">│</span>
   <a class="tb-btn" href="index.html">Volver al menu</a>
   <a class="tb-btn" id="btn-edit" href="#" style="display:none;color:#2a2b2e;text-decoration:none;font-weight:600">Editar</a>
+  <div style="position:relative">
+    <input type="text" id="dev-search" placeholder="Buscar equipo..." style="background:#fff;border:1px solid #d0d3d8;border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;color:#2a2b2e;outline:none;width:180px;transition:border-color .2s" onfocus="this.style.borderColor='#a78bfa'" onblur="setTimeout(()=>{this.style.borderColor='#d0d3d8';document.getElementById('search-results').style.display='none'},200)">
+    <div id="search-results" style="display:none;position:absolute;top:100%;left:0;margin-top:4px;background:#333438;border:1px solid #3e3f43;border-radius:10px;width:260px;max-height:240px;overflow-y:auto;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4)"></div>
+  </div>
   <button class="tb-btn theme-toggle" id="btn-theme" title="Cambiar tema">☀</button>
   <div class="spacer"></div>
   <span class="status" id="status-bar"></span>
@@ -244,7 +255,7 @@ function renderDevices(){
   const t=T();
   devices.forEach(dev=>{
     const{w,h}=devSize(dev);const dt=dts(dev.type);
-    const el=document.createElement('div');el.className='device';
+    const el=document.createElement('div');el.className='device'+(highlightDev===dev.id?' highlighted':'');
     el.style.cssText=`position:absolute;left:${dev.x}px;top:${dev.y}px;width:${w}px;height:${h}px;background:${t.devBg};border:1px solid ${dt.border};box-shadow:0 2px 16px ${t.shadow};border-radius:6px`;
     const hdr=document.createElement('div');hdr.className='device-header';hdr.style.background=dt.hdr;
     const badge=document.createElement('span');badge.className='type-badge';badge.textContent=BADGES[dev.type]||'SW';
@@ -339,6 +350,61 @@ if(pendingId){
   }).then(data=>{loadState(data);emptyState.style.display='none';
   }).catch(err=>{$('load-status').textContent='Error: '+err.message;$('load-status').style.color='#b07a7a';});
 } else {$('load-status').textContent='No se especificó un nodo.';}
+// ==================== BUSCAR EQUIPO ====================
+const devSearch=$('dev-search'),searchResults=$('search-results');
+let highlightDev=null,highlightTimer=null;
+
+devSearch.oninput=()=>{
+  const q=devSearch.value.toLowerCase().trim();
+  searchResults.innerHTML='';
+  if(!q||!devices.length){searchResults.style.display='none';return;}
+  const matches=devices.filter(d=>{
+    const hay=(d.label+' '+(d.type||'')).toLowerCase();
+    return q.split(/\s+/).every(w=>hay.includes(w));
+  });
+  if(!matches.length){
+    searchResults.innerHTML='<div style="padding:10px 12px;font-size:11px;color:#6b6b6e">Sin resultados</div>';
+    searchResults.style.display='block';return;
+  }
+  matches.slice(0,10).forEach(d=>{
+    const item=document.createElement('div');item.className='search-item';
+    const typeName={switch:'Switch',router:'Router',ups:'UPS',antenna:'Antena'}[d.type]||d.type;
+    item.innerHTML=`<div><span class="s-name">${d.label}</span><span class="s-type">${typeName}</span></div><div class="s-ports">${d.portTypes.length} puertos</div>`;
+    item.onmousedown=e=>{e.preventDefault();zoomToDevice(d);devSearch.value='';searchResults.style.display='none';};
+    searchResults.appendChild(item);
+  });
+  searchResults.style.display='block';
+};
+devSearch.onkeydown=e=>{
+  if(e.key==='Escape'){devSearch.value='';searchResults.style.display='none';devSearch.blur();}
+  if(e.key==='Enter'){
+    const q=devSearch.value.toLowerCase().trim();
+    const match=devices.find(d=>d.label.toLowerCase().includes(q));
+    if(match){zoomToDevice(match);devSearch.value='';searchResults.style.display='none';devSearch.blur();}
+  }
+};
+document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();devSearch.focus();devSearch.select();}};
+
+function zoomToDevice(dev){
+  const{w,h}=devSize(dev);
+  const cx=dev.x+w/2, cy=dev.y+h/2;
+  const vw=canvasWrap.clientWidth, vh=canvasWrap.clientHeight;
+  zoom=1.5;
+  panX=vw/2-cx*zoom;
+  panY=vh/2-cy*zoom;
+  applyTx();updStatus();
+  // Highlight
+  clearHighlightDev();
+  highlightDev=dev.id;
+  renderDevices();renderSVG();
+  highlightTimer=setTimeout(()=>{clearHighlightDev();renderDevices();renderSVG();},4000);
+}
+
+function clearHighlightDev(){
+  if(highlightTimer){clearTimeout(highlightTimer);highlightTimer=null;}
+  highlightDev=null;
+}
+
 // Heartbeat
 setInterval(()=>{fetch('/api/heartbeat',{method:'POST'}).catch(()=>{});},30000);
 </script>
