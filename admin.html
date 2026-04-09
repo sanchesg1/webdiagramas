@@ -198,6 +198,31 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <input class="tb-input" id="name-edit-input" type="text" style="width:200px">
   <button id="name-edit-ok">OK</button>
 </div>
+<div class="popup-editor" id="dev-editor" style="flex-direction:column;align-items:stretch;width:320px;padding:14px 16px;gap:10px">
+  <div style="font-size:12px;font-weight:600;color:var(--text)">Editar equipo</div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <select class="tb-input" id="de-type" style="width:100px;padding:4px 6px;font-size:11px">
+      <option value="switch">Switch</option><option value="router">Router</option>
+      <option value="ups">UPS</option><option value="antenna">Antena</option>
+    </select>
+    <input class="tb-input" id="de-name" type="text" placeholder="Nombre" style="flex:1;font-size:11px">
+  </div>
+  <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:10px;color:var(--text-mute);width:36px">ETH</span>
+    <input class="tb-input" id="de-eth" type="number" min="0" max="48" value="0" style="width:46px;text-align:center;padding:3px 4px;font-size:11px">
+    <span style="font-size:10px;color:#5a7a9a;width:32px;margin-left:4px">SFP</span>
+    <input class="tb-input" id="de-sfp" type="number" min="0" max="48" value="0" style="width:46px;text-align:center;padding:3px 4px;font-size:11px">
+    <span style="font-size:10px;color:#5a8a96;width:36px;margin-left:4px">SFP+</span>
+    <input class="tb-input" id="de-sfpp" type="number" min="0" max="24" value="0" style="width:46px;text-align:center;padding:3px 4px;font-size:11px">
+    <span style="font-size:10px;color:#a08a5a;width:44px;margin-left:4px">COMBO</span>
+    <input class="tb-input" id="de-combo" type="number" min="0" max="12" value="0" style="width:46px;text-align:center;padding:3px 4px;font-size:11px">
+  </div>
+  <div style="font-size:10px;color:var(--text-mute)" id="de-warning"></div>
+  <div style="display:flex;gap:6px">
+    <button id="de-save" style="flex:1">Guardar</button>
+    <button id="de-cancel" style="flex:1;background:var(--btn);color:var(--text-mute);border:1px solid var(--line)">Cancelar</button>
+  </div>
+</div>
 <div class="popup-editor" id="url-editor">
   <span id="url-edit-label" style="font-size:10px;font-weight:700;letter-spacing:.5px"></span>
   <input class="tb-input" id="url-edit-input" type="text" placeholder="https://..." style="width:280px;font-size:11px">
@@ -421,11 +446,69 @@ $('url-edit-ok').onclick=saveUrl;
 $('url-edit-clear').onclick=clearUrl;
 urlEditInput.onkeydown=e=>{if(e.key==='Enter')saveUrl();if(e.key==='Escape')closeUrlEditor();};
 
+// Device editor
+let editingDevId=null;
+const devEditor=$('dev-editor');
+function openDevEditor(dev){
+  editingDevId=dev.id;
+  $('de-name').value=dev.label;
+  $('de-type').value=dev.type;
+  // Count current ports by type
+  const counts={eth:0,sfp:0,'sfp+':0,combo:0};
+  dev.portTypes.forEach(t=>{counts[t]=(counts[t]||0)+1;});
+  $('de-eth').value=counts.eth;
+  $('de-sfp').value=counts.sfp;
+  $('de-sfpp').value=counts['sfp+'];
+  $('de-combo').value=counts.combo;
+  // Check connected ports
+  const connPorts=new Set();
+  connections.forEach(c=>{if(c.from.devId===dev.id)connPorts.add(c.from.pIdx);if(c.to.devId===dev.id)connPorts.add(c.to.pIdx);});
+  const maxConn=connPorts.size?Math.max(...connPorts)+1:0;
+  $('de-warning').textContent=connPorts.size?`${connPorts.size} puerto${connPorts.size>1?'s':''} conectado${connPorts.size>1?'s':''}. Si reduces puertos se desconectaran.`:'';
+  devEditor.style.top='80px';devEditor.style.left='50%';devEditor.style.transform='translateX(-50%)';
+  devEditor.classList.add('open');
+  $('de-name').focus();
+}
+function closeDevEditor(){editingDevId=null;devEditor.classList.remove('open');}
+$('de-cancel').onclick=closeDevEditor;
+$('de-save').onclick=()=>{
+  if(!editingDevId)return;
+  const dev=devices.find(d=>d.id===editingDevId);if(!dev)return;
+  pushUndo();
+  dev.label=$('de-name').value.trim()||dev.label;
+  dev.type=$('de-type').value;
+  // Build new port types
+  const groups=[];
+  const eN=parseInt($('de-eth').value)||0;if(eN>0)groups.push({type:'eth',count:eN});
+  const sN=parseInt($('de-sfp').value)||0;if(sN>0)groups.push({type:'sfp',count:sN});
+  const spN=parseInt($('de-sfpp').value)||0;if(spN>0)groups.push({type:'sfp+',count:spN});
+  const cN=parseInt($('de-combo').value)||0;if(cN>0)groups.push({type:'combo',count:cN});
+  if(!groups.length)groups.push({type:'eth',count:1});
+  const newPorts=mkPorts(groups);
+  const oldLen=dev.portTypes.length;
+  const newLen=newPorts.length;
+  // Remove connections to ports that no longer exist
+  if(newLen<oldLen){
+    connections=connections.filter(c=>{
+      if(c.from.devId===dev.id&&c.from.pIdx>=newLen)return false;
+      if(c.to.devId===dev.id&&c.to.pIdx>=newLen)return false;
+      return true;
+    });
+  }
+  // Keep existing port labels for ports that still exist
+  const newLabels={};
+  for(let i=0;i<Math.min(oldLen,newLen);i++){if(dev.portLabels[i])newLabels[i]=dev.portLabels[i];}
+  dev.portTypes=newPorts;
+  dev.portLabels=newLabels;
+  closeDevEditor();render();
+};
+$('de-name').onkeydown=e=>{if(e.key==='Enter')$('de-save').click();if(e.key==='Escape')closeDevEditor();};
+
 // IP editor
 
 // ==================== CANVAS EVENTS ====================
 let mouseX=0,mouseY=0;
-canvasWrap.onmousedown=e=>{if(e.button===1||(e.button===0&&e.altKey)){panning=true;panStartX=e.clientX-panX;panStartY=e.clientY-panY;e.preventDefault();}else if(e.button===0){selectedConn=null;connEdit.classList.remove('open');svgEl.classList.remove('editing');closePE();closeNE();closeUrlEditor();}};
+canvasWrap.onmousedown=e=>{if(e.button===1||(e.button===0&&e.altKey)){panning=true;panStartX=e.clientX-panX;panStartY=e.clientY-panY;e.preventDefault();}else if(e.button===0){selectedConn=null;connEdit.classList.remove('open');svgEl.classList.remove('editing');closePE();closeNE();closeUrlEditor();closeDevEditor();}};
 canvasWrap.onmousemove=e=>{
   mouseX=e.clientX;mouseY=e.clientY;
   if(panning){panX=e.clientX-panStartX;panY=e.clientY-panStartY;applyTx();return;}
@@ -488,7 +571,8 @@ function buildDeviceEl(dev){
   const btnM=document.createElement('button');btnM.className='dev-link-btn monitoreo';btnM.textContent='M';btnM.title='Monitoreo';
   btnM.onclick=e=>{e.stopPropagation();clearTimeout(btnMTimer);btnMTimer=setTimeout(()=>{const d=devices.find(d=>d.id===dev.id);if(d&&d.urlMonitoreo)window.open(d.urlMonitoreo,'_blank');else openUrlEditor(dev.id,'monitoreo');},250);};
   btnM.ondblclick=e=>{e.stopPropagation();clearTimeout(btnMTimer);openUrlEditor(dev.id,'monitoreo');};
-  actions.appendChild(btnB);actions.appendChild(btnM);actions.appendChild(dupBtn);actions.appendChild(delBtn);
+  const editBtn=document.createElement('button');editBtn.className='device-action';editBtn.textContent='E';editBtn.title='Editar puertos';editBtn.style.color='var(--accent)';editBtn.onclick=e=>{e.stopPropagation();openDevEditor(dev);};
+  actions.appendChild(btnB);actions.appendChild(btnM);actions.appendChild(editBtn);actions.appendChild(dupBtn);actions.appendChild(delBtn);
   hdr.appendChild(badge);hdr.appendChild(nameSpan);hdr.appendChild(actions);el.appendChild(hdr);
   hdr.onmousedown=e=>{if(e.button!==0)return;e.stopPropagation();if(!dragUndoPushed){pushUndo();dragUndoPushed=true;}const{x,y}=s2c(e.clientX,e.clientY);dragging=dev.id;dragOff={x:x-dev.x,y:y-dev.y};};
   const rh=document.createElement('div');rh.className='resize-handle';rh.innerHTML=`<svg width="14" height="14" viewBox="0 0 12 12"><path d="M10 2L2 10M10 6L6 10M10 10L10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
