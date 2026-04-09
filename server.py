@@ -7,8 +7,13 @@ python3 server.py
 """
 
 import os, hashlib, json, time
+from datetime import datetime, timezone, timedelta
 from functools import wraps
 from flask import Flask, request, jsonify, send_from_directory, redirect, session, abort
+
+TZ_AR = timezone(timedelta(hours=-3))
+def now_ar():
+    return datetime.now(TZ_AR).strftime('%Y-%m-%d %H:%M')
 
 # RADIUS
 try:
@@ -111,7 +116,7 @@ def add_notif(to_user, msg, details=None):
         'to': to_user,
         'msg': msg,
         'details': details or {},
-        'timestamp': time.strftime('%Y-%m-%d %H:%M'),
+        'timestamp': now_ar(),
         'read': False,
         'id': int(time.time() * 1000)
     })
@@ -162,7 +167,7 @@ def init_db():
             DEFAULT_ADMIN: {
                 'password': hash_pass(DEFAULT_PASS),
                 'role': 'admin',
-                'created': time.strftime('%Y-%m-%d %H:%M')
+                'created': now_ar()
             }
         }
         save_users(users)
@@ -259,7 +264,7 @@ def api_login():
     session['user'] = user
     session['role'] = u.get('role', 'viewer')
     # Track last login
-    u['last_login'] = time.strftime('%Y-%m-%d %H:%M')
+    u['last_login'] = now_ar()
     save_users(users)
     # Mark online
     update_heartbeat(user)
@@ -349,7 +354,7 @@ def api_users_create():
     users = load_users()
     if user in users:
         return jsonify({'ok': False, 'error': 'El usuario ya existe'}), 409
-    users[user] = {'password': hash_pass(password) if password else '', 'role': role, 'created': time.strftime('%Y-%m-%d %H:%M')}
+    users[user] = {'password': hash_pass(password) if password else '', 'role': role, 'created': now_ar()}
     save_users(users)
     return jsonify({'ok': True})
 
@@ -449,7 +454,7 @@ def add_history(action, user, filename, details=None):
         'user': user,
         'filename': filename,
         'details': details or '',
-        'timestamp': time.strftime('%Y-%m-%d %H:%M')
+        'timestamp': now_ar()
     })
     # Mantener solo los ultimos 200 registros
     if len(history) > 200:
@@ -486,7 +491,7 @@ def api_save():
         pending_data = {
             'user': session['user'],
             'filename': filename,
-            'timestamp': time.strftime('%Y-%m-%d %H:%M'),
+            'timestamp': now_ar(),
             'diagram': diagram
         }
         with open(os.path.join(PENDING_DIR, pending_name), 'w') as f:
