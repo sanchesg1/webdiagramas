@@ -373,7 +373,7 @@ devSearch.oninput=()=>{
   matches.slice(0,10).forEach(d=>{
     const item=document.createElement('div');item.className='search-item';
     const typeName={switch:'Switch',router:'Router',ups:'UPS',antenna:'Antena'}[d.type]||d.type;
-    item.innerHTML=`<div><span class="s-name">${d.label}</span><span class="s-type">${typeName}</span></div><div class="s-ports">${d.portTypes.length} puertos</div>`;
+    item.innerHTML=`<div><span class="s-name">${d.label}</span><span class="s-type">${typeName}</span></div>`;
     item.onmousedown=e=>{e.preventDefault();zoomToDevice(d);devSearch.value='';searchResults.style.display='none';};
     searchResults.appendChild(item);
   });
