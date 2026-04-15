@@ -130,7 +130,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <select class="tb-input" id="custom-type" style="width:100px;padding:4px 6px">
         <option value="switch">Switch</option><option value="router">Router</option>
-        <option value="ups">UPS</option><option value="antenna">Antena</option>
+        <option value="ups">UPS</option><option value="antenna">Antena</option><option value="cloud">Nube/Proveedor</option>
       </select>
       <input class="tb-input" id="custom-name" type="text" placeholder="Nombre..." style="width:160px">
     </div>
@@ -203,7 +203,7 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
   <div style="display:flex;gap:6px;align-items:center">
     <select class="tb-input" id="de-type" style="width:100px;padding:4px 6px;font-size:11px">
       <option value="switch">Switch</option><option value="router">Router</option>
-      <option value="ups">UPS</option><option value="antenna">Antena</option>
+      <option value="ups">UPS</option><option value="antenna">Antena</option><option value="cloud">Nube/Proveedor</option>
     </select>
     <input class="tb-input" id="de-name" type="text" placeholder="Nombre" style="flex:1;font-size:11px">
   </div>
@@ -233,13 +233,13 @@ kbd{background:var(--btn);border:1px solid var(--line);border-radius:3px;padding
 <script>
 const THEMES={
   dark:{bg:'#0a0a0b',toolbar:'#111113',panel:'#18181b',btn:'#1a1a1e',line:'#2a2a2e',text:'#c8c8c8',textDim:'#888',textMute:'#555',accent:'#22d3ee',accentDim:'#22d3ee22',green:'#34d399',greenDim:'#34d39933',inputBg:'#0a0a0b',devBg:'#141418',devText:'#e0e0e0',portBg:'#222',portNum:'#666',gridDot:'#1a1a20',metaBg:'#141418ee',shadow:'#0008',connLabel:'#18181b',
-    dt:{switch:{hdr:'#1a2a2e',border:'#22d3ee44',badgeC:'#22d3ee',badgeBg:'#22d3ee22'},router:{hdr:'#1e1a2e',border:'#a78bfa44',badgeC:'#a78bfa',badgeBg:'#a78bfa22'},ups:{hdr:'#122a1a',border:'#34d39944',badgeC:'#34d399',badgeBg:'#34d39922'},antenna:{hdr:'#2a1e0e',border:'#fb923c44',badgeC:'#fb923c',badgeBg:'#fb923c22'}}},
+    dt:{switch:{hdr:'#1a2a2e',border:'#22d3ee44',badgeC:'#22d3ee',badgeBg:'#22d3ee22'},router:{hdr:'#1e1a2e',border:'#a78bfa44',badgeC:'#a78bfa',badgeBg:'#a78bfa22'},ups:{hdr:'#122a1a',border:'#34d39944',badgeC:'#34d399',badgeBg:'#34d39922'},antenna:{hdr:'#2a1e0e',border:'#fb923c44',badgeC:'#fb923c',badgeBg:'#fb923c22'},cloud:{hdr:'#1a1e2e',border:'#64748b44',badgeC:'#94a3b8',badgeBg:'#94a3b822'}}},
   light:{bg:'#f0f1f3',toolbar:'#ffffff',panel:'#ffffff',btn:'#e8eaed',line:'#d0d3d8',text:'#1a1a1a',textDim:'#666',textMute:'#999',accent:'#0891b2',accentDim:'#0891b218',green:'#16a34a',greenDim:'#16a34a22',inputBg:'#ffffff',devBg:'#ffffff',devText:'#1a1a1a',portBg:'#e0e2e6',portNum:'#666',gridDot:'#d0d3d8',metaBg:'#ffffffee',shadow:'#0002',connLabel:'#ffffff',
-    dt:{switch:{hdr:'#e6f7fa',border:'#0891b266',badgeC:'#0891b2',badgeBg:'#0891b218'},router:{hdr:'#ede9fe',border:'#7c3aed66',badgeC:'#7c3aed',badgeBg:'#7c3aed18'},ups:{hdr:'#dcfce7',border:'#16a34a66',badgeC:'#16a34a',badgeBg:'#16a34a18'},antenna:{hdr:'#fff3e0',border:'#ea580c66',badgeC:'#ea580c',badgeBg:'#ea580c18'}}}
+    dt:{switch:{hdr:'#e6f7fa',border:'#0891b266',badgeC:'#0891b2',badgeBg:'#0891b218'},router:{hdr:'#ede9fe',border:'#7c3aed66',badgeC:'#7c3aed',badgeBg:'#7c3aed18'},ups:{hdr:'#dcfce7',border:'#16a34a66',badgeC:'#16a34a',badgeBg:'#16a34a18'},antenna:{hdr:'#fff3e0',border:'#ea580c66',badgeC:'#ea580c',badgeBg:'#ea580c18'},cloud:{hdr:'#e8edf3',border:'#47556966',badgeC:'#475569',badgeBg:'#47556918'}}}
 };
 const CC_D=["#22d3ee","#f472b6","#a78bfa","#34d399","#fbbf24","#fb923c","#f87171","#60a5fa","#c084fc","#4ade80","#e879f9","#2dd4bf","#facc15","#f97316","#818cf8","#fb7185","#a3e635","#38bdf8","#c4b5fd","#fda4af","#67e8f9","#d946ef","#84cc16","#f43f5e","#06b6d4","#ec4899","#8b5cf6","#10b981","#eab308","#f59e0b","#ef4444","#3b82f6","#a855f7","#22c55e","#d946ef","#14b8a6","#fde047","#ea580c","#6366f1","#e11d48","#65a30d","#0ea5e9","#7c3aed","#be123c","#0d9488","#c026d3","#15803d","#f97316"];
 const CC_L=["#0891b2","#db2777","#7c3aed","#16a34a","#ca8a04","#ea580c","#dc2626","#2563eb","#9333ea","#15803d","#a21caf","#0d9488","#a16207","#c2410c","#4f46e5","#e11d48","#65a30d","#0284c7","#6d28d9","#be123c","#0e7490","#86198f","#4d7c0f","#b91c1c","#0c4a6e","#9d174d","#5b21b6","#064e3b","#854d0e","#9a3412","#991b1b","#1e40af","#6b21a8","#166534","#7e22ce","#115e59","#713f12","#7c2d12","#3730a3","#881337","#3f6212","#075985","#4c1d95","#9f1239","#134e4a","#701a75","#14532d","#c2410c"];
-const BADGES={switch:'SW',router:'RT',ups:'UPS',antenna:'ANT'};
+const BADGES={switch:'SW',router:'RT',ups:'UPS',antenna:'ANT',cloud:'WAN'};
 const PT_COLORS={eth:'#888',sfp:'#3b82f6','sfp+':'#06b6d4',combo:'#f59e0b'};
 const PT_LABELS={eth:'ETH',sfp:'SFP','sfp+':'SFP+',combo:'CMB'};
 // Compute per-type port label for a device: ETH1, ETH2, SFP1, SFP+1, etc.
@@ -294,14 +294,14 @@ metaFecha.value=todayStr();
 
 // ==================== DEVICE SIZE & PORT LAYOUT ====================
 const isAnt=dev=>dev.type==='antenna';
+const isCloud=dev=>dev.type==='cloud';
 function autoSize(dev){
   const n=dev.portTypes.length;
-  if(isAnt(dev)){
-    // Antenna: compact header (badge+actions only), name in body, single row of ports at bottom
+  if(isAnt(dev)||isCloud(dev)){
     const nameW=dev.label.length*8+60;
     const portsW=PAD_X*2+n*(PW+PG)-PG;
     const minW=Math.max(MIN_DEV_W,nameW,portsW);
-    const minH=HDR_H+20+PH+PAD_Y+10; // header + name area + ports + padding
+    const minH=HDR_H+20+PH+PAD_Y+10;
     return{minW,minH};
   }
   const topN=Math.ceil(n/2);const nameW=dev.label.length*8+120;const portsW=PAD_X*2+topN*(PW+PG)-PG;
@@ -310,8 +310,7 @@ function autoSize(dev){
 function devSize(dev){const{minW,minH}=autoSize(dev);return{w:Math.max(dev.cw||0,minW),h:Math.max(dev.ch||0,minH)};}
 function portPositions(dev){
   const{w,h}=devSize(dev);const n=dev.portTypes.length;
-  if(isAnt(dev)){
-    // Antenna: all ports in a single row at the bottom
+  if(isAnt(dev)||isCloud(dev)){
     const pos=[];const rowW=n*(PW+PG)-PG;const startX=(w-rowW)/2;
     for(let i=0;i<n;i++)pos.push({x:startX+i*(PW+PG),y:h-PH-PAD_Y,side:'bottom'});
     return pos;
@@ -581,12 +580,12 @@ function buildDeviceEl(dev){
 }
 function updateDeviceEl(el,dev){
   const t=T();const{w,h}=devSize(dev);const dt=dts(dev.type);
-  el.style.cssText=`position:absolute;left:${dev.x}px;top:${dev.y}px;width:${w}px;height:${h}px;background:${t.devBg};border:1px solid ${dt.border};box-shadow:0 2px 16px ${t.shadow};border-radius:6px`;
-  const hdr=el.querySelector('.device-header');hdr.style.background=dt.hdr;
+  el.style.cssText=`position:absolute;left:${dev.x}px;top:${dev.y}px;width:${w}px;height:${h}px;background:${t.devBg};border:${isCloud(dev)?'2px dashed':'1px solid'} ${dt.border};box-shadow:0 2px 16px ${t.shadow};border-radius:${isCloud(dev)?'20px':'6px'}`;
+  const hdr=el.querySelector('.device-header');hdr.style.background=dt.hdr;if(isCloud(dev))hdr.style.borderRadius='18px 18px 0 0';
   const badge=hdr.querySelector('.type-badge');badge.style.cssText=`font-size:10px;padding:2px 7px;border-radius:3px;margin-right:8px;font-weight:700;flex-shrink:0;letter-spacing:.5px;color:${dt.badgeC};background:${dt.badgeBg};border:1px solid ${dt.badgeC}44`;
-  // Antenna: name in body, not in header
+  // Antenna/Cloud: name in body, not in header
   const headerName=hdr.querySelector('.dev-name');
-  headerName.textContent=isAnt(dev)?'':dev.label;
+  headerName.textContent=(isAnt(dev)||isCloud(dev))?'':dev.label;
   hdr.querySelectorAll('.device-action').forEach(a=>{a.style.color=t.textDim;});
   el.querySelector('.resize-handle').style.color=t.textMute;
   // Update B/M buttons
@@ -595,8 +594,8 @@ function updateDeviceEl(el,dev){
   if(btnM){btnM.classList.toggle('set',!!dev.urlMonitoreo);btnM.title=dev.urlMonitoreo?'Monitoreo: '+dev.urlMonitoreo+'\nClick: abrir · Doble click: editar':'Monitoreo — click para configurar URL';}
   // Remove old dynamic elements
   el.querySelectorAll('.port,.port-label,.dev-body-name').forEach(p=>p.remove());
-  // Antenna body name
-  if(isAnt(dev)){
+  // Antenna/Cloud body name
+  if(isAnt(dev)||isCloud(dev)){
     const bodyName=document.createElement('div');bodyName.className='dev-body-name';
     bodyName.textContent=dev.label;bodyName.style.color=t.devText;
     bodyName.style.top=(HDR_H+6)+'px';
@@ -719,13 +718,15 @@ function buildExportSVG(){
   });
   devices.forEach(dev=>{
     const{w,h}=devSize(dev);const dx=dev.x+offX,dy=dev.y+offY;const dt=dts(dev.type);const bdg=BADGES[dev.type]||'SW';
-    svg+=`<rect x="${dx}" y="${dy}" width="${w}" height="${h}" rx="6" fill="${t.devBg}" stroke="${dt.border}"/>`;
-    svg+=`<rect x="${dx}" y="${dy}" width="${w}" height="${HDR_H}" rx="6" fill="${dt.hdr}"/>`;svg+=`<rect x="${dx}" y="${dy+26}" width="${w}" height="8" fill="${dt.hdr}"/>`;
+    const cloudStyle=isCloud(dev)?' stroke-dasharray="6 4"':'';
+    const devRx=isCloud(dev)?'20':'6';
+    svg+=`<rect x="${dx}" y="${dy}" width="${w}" height="${h}" rx="${devRx}" fill="${t.devBg}" stroke="${dt.border}"${cloudStyle}/>`;
+    const hdrRx=isCloud(dev)?'20':'6';
+    svg+=`<rect x="${dx}" y="${dy}" width="${w}" height="${HDR_H}" rx="${hdrRx}" fill="${dt.hdr}"/>`;svg+=`<rect x="${dx}" y="${dy+26}" width="${w}" height="8" fill="${dt.hdr}"/>`;
     svg+=`<line x1="${dx}" y1="${dy+HDR_H}" x2="${dx+w}" y2="${dy+HDR_H}" stroke="${t.line}"/>`;
     svg+=`<rect x="${dx+8}" y="${dy+7}" width="${bdg.length*8+10}" height="18" rx="3" fill="${dt.badgeBg}" stroke="${dt.badgeC}44"/>`;
     svg+=`<text x="${dx+12}" y="${dy+20}" fill="${dt.badgeC}" font-size="10" font-weight="bold">${bdg}</text>`;
-    if(isAnt(dev)){
-      // Antenna: name centered in body
+    if(isAnt(dev)||isCloud(dev)){
       svg+=`<text x="${dx+w/2}" y="${dy+HDR_H+20}" text-anchor="middle" fill="${t.devText}" font-size="12" font-weight="bold">${esc(dev.label)}</text>`;
     } else {
       svg+=`<text x="${dx+8+bdg.length*8+16}" y="${dy+21}" fill="${t.devText}" font-size="13" font-weight="bold">${esc(dev.label)}</text>`;

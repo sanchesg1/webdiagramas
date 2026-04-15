@@ -87,11 +87,11 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select
 <script>
 const THEMES={
   dark:{bg:'#0a0a0b',toolbar:'#111113',panel:'#18181b',btn:'#1a1a1e',line:'#2a2a2e',text:'#c8c8c8',textDim:'#888',textMute:'#555',accent:'#22d3ee',accentDim:'#22d3ee22',green:'#34d399',greenDim:'#34d39933',inputBg:'#0a0a0b',devBg:'#141418',devText:'#e0e0e0',portBg:'#222',portNum:'#666',gridDot:'#1a1a20',metaBg:'#141418ee',shadow:'#0008',connLabel:'#18181b',
-    dt:{switch:{hdr:'#1a2a2e',border:'#22d3ee44',badgeC:'#22d3ee',badgeBg:'#22d3ee22'},router:{hdr:'#1e1a2e',border:'#a78bfa44',badgeC:'#a78bfa',badgeBg:'#a78bfa22'},ups:{hdr:'#122a1a',border:'#34d39944',badgeC:'#34d399',badgeBg:'#34d39922'},antenna:{hdr:'#2a1e0e',border:'#fb923c44',badgeC:'#fb923c',badgeBg:'#fb923c22'}}},
+    dt:{switch:{hdr:'#1a2a2e',border:'#22d3ee44',badgeC:'#22d3ee',badgeBg:'#22d3ee22'},router:{hdr:'#1e1a2e',border:'#a78bfa44',badgeC:'#a78bfa',badgeBg:'#a78bfa22'},ups:{hdr:'#122a1a',border:'#34d39944',badgeC:'#34d399',badgeBg:'#34d39922'},antenna:{hdr:'#2a1e0e',border:'#fb923c44',badgeC:'#fb923c',badgeBg:'#fb923c22'},cloud:{hdr:'#1a1e2e',border:'#64748b44',badgeC:'#94a3b8',badgeBg:'#94a3b822'}}},
   light:{bg:'#f0f1f3',toolbar:'#ffffff',panel:'#ffffff',btn:'#e8eaed',line:'#d0d3d8',text:'#1a1a1a',textDim:'#666',textMute:'#999',accent:'#0891b2',accentDim:'#0891b218',green:'#16a34a',greenDim:'#16a34a22',inputBg:'#ffffff',devBg:'#ffffff',devText:'#1a1a1a',portBg:'#e0e2e6',portNum:'#666',gridDot:'#d0d3d8',metaBg:'#ffffffee',shadow:'#0002',connLabel:'#ffffff',
-    dt:{switch:{hdr:'#e6f7fa',border:'#0891b266',badgeC:'#0891b2',badgeBg:'#0891b218'},router:{hdr:'#ede9fe',border:'#7c3aed66',badgeC:'#7c3aed',badgeBg:'#7c3aed18'},ups:{hdr:'#dcfce7',border:'#16a34a66',badgeC:'#16a34a',badgeBg:'#16a34a18'},antenna:{hdr:'#fff3e0',border:'#ea580c66',badgeC:'#ea580c',badgeBg:'#ea580c18'}}}
+    dt:{switch:{hdr:'#e6f7fa',border:'#0891b266',badgeC:'#0891b2',badgeBg:'#0891b218'},router:{hdr:'#ede9fe',border:'#7c3aed66',badgeC:'#7c3aed',badgeBg:'#7c3aed18'},ups:{hdr:'#dcfce7',border:'#16a34a66',badgeC:'#16a34a',badgeBg:'#16a34a18'},antenna:{hdr:'#fff3e0',border:'#ea580c66',badgeC:'#ea580c',badgeBg:'#ea580c18'},cloud:{hdr:'#e8edf3',border:'#47556966',badgeC:'#475569',badgeBg:'#47556918'}}}
 };
-const BADGES={switch:'SW',router:'RT',ups:'UPS',antenna:'ANT'};
+const BADGES={switch:'SW',router:'RT',ups:'UPS',antenna:'ANT',cloud:'WAN'};
 const PT_COLORS={eth:'#888',sfp:'#3b82f6','sfp+':'#06b6d4',combo:'#f59e0b'};
 const PT_LABELS={eth:'ETH',sfp:'SFP','sfp+':'SFP+',combo:'CMB'};
 const PW=42,PH=18,PG=4,HDR_H=34,PAD_X=16,PAD_Y=14,MIN_DEV_W=180,DEFAULT_ARM=50;
@@ -110,6 +110,7 @@ const canvasWrap=$('canvas-wrap'),svgEl=$('canvas-svg'),domEl=$('canvas-dom');
 const canvasMeta=$('canvas-meta'),cmNodo=$('cm-nodo'),cmFecha=$('cm-fecha'),cmEditor=$('cm-editor');
 const emptyState=$('empty-state'),statusBar=$('status-bar');
 const isAnt=dev=>dev.type==='antenna';
+const isCloud=dev=>dev.type==='cloud';
 
 function portTypeLabel(dev,idx){
   const pt=dev.portTypes[idx]||'eth';let n=0;
@@ -139,14 +140,14 @@ fetch('/api/me').then(r=>r.json()).then(d=>{
 
 function autoSize(dev){
   const n=dev.portTypes.length;
-  if(isAnt(dev)){const nameW=dev.label.length*8+60;const portsW=PAD_X*2+n*(PW+PG)-PG;return{minW:Math.max(MIN_DEV_W,nameW,portsW),minH:HDR_H+20+PH+PAD_Y+10};}
+  if(isAnt(dev)||isCloud(dev)){const nameW=dev.label.length*8+60;const portsW=PAD_X*2+n*(PW+PG)-PG;return{minW:Math.max(MIN_DEV_W,nameW,portsW),minH:HDR_H+20+PH+PAD_Y+10};}
   const topN=Math.ceil(n/2);const nameW=dev.label.length*8+120;const portsW=PAD_X*2+topN*(PW+PG)-PG;
   return{minW:Math.max(MIN_DEV_W,nameW,portsW),minH:HDR_H+PAD_Y+PH+20+PH+PAD_Y};
 }
 function devSize(dev){const{minW,minH}=autoSize(dev);return{w:Math.max(dev.cw||0,minW),h:Math.max(dev.ch||0,minH)};}
 function portPositions(dev){
   const{w,h}=devSize(dev);const n=dev.portTypes.length;
-  if(isAnt(dev)){const pos=[];const rowW=n*(PW+PG)-PG;const startX=(w-rowW)/2;for(let i=0;i<n;i++)pos.push({x:startX+i*(PW+PG),y:h-PH-PAD_Y,side:'bottom'});return pos;}
+  if(isAnt(dev)||isCloud(dev)){const pos=[];const rowW=n*(PW+PG)-PG;const startX=(w-rowW)/2;for(let i=0;i<n;i++)pos.push({x:startX+i*(PW+PG),y:h-PH-PAD_Y,side:'bottom'});return pos;}
   const topN=Math.ceil(n/2),botN=n-topN;const pos=[];
   const topW=topN*(PW+PG)-PG,topX=(w-topW)/2;
   for(let i=0;i<topN;i++)pos.push({x:topX+i*(PW+PG),y:HDR_H+PAD_Y,side:'top'});
@@ -256,16 +257,17 @@ function renderDevices(){
   devices.forEach(dev=>{
     const{w,h}=devSize(dev);const dt=dts(dev.type);
     const el=document.createElement('div');el.className='device'+(highlightDev===dev.id?' highlighted':'');
-    el.style.cssText=`position:absolute;left:${dev.x}px;top:${dev.y}px;width:${w}px;height:${h}px;background:${t.devBg};border:1px solid ${dt.border};box-shadow:0 2px 16px ${t.shadow};border-radius:6px`;
+    el.style.cssText=`position:absolute;left:${dev.x}px;top:${dev.y}px;width:${w}px;height:${h}px;background:${t.devBg};border:${isCloud(dev)?'2px dashed':'1px solid'} ${dt.border};box-shadow:0 2px 16px ${t.shadow};border-radius:${isCloud(dev)?'20px':'6px'}`;
     const hdr=document.createElement('div');hdr.className='device-header';hdr.style.background=dt.hdr;
+    if(isCloud(dev))hdr.style.borderRadius='18px 18px 0 0';
     const badge=document.createElement('span');badge.className='type-badge';badge.textContent=BADGES[dev.type]||'SW';
     badge.style.cssText=`font-size:10px;padding:2px 7px;border-radius:3px;margin-right:8px;font-weight:700;flex-shrink:0;letter-spacing:.5px;color:${dt.badgeC};background:${dt.badgeBg};border:1px solid ${dt.badgeC}44`;
-    const nameSpan=document.createElement('span');nameSpan.textContent=isAnt(dev)?'':dev.label;
+    const nameSpan=document.createElement('span');nameSpan.textContent=(isAnt(dev)||isCloud(dev))?'':dev.label;
     const actions=document.createElement('div');actions.className='device-actions';
     if(dev.urlBackup){const b=document.createElement('button');b.className='dev-link-btn backup set';b.textContent='B';b.title='Backup: '+dev.urlBackup;b.onclick=e=>{e.stopPropagation();window.open(dev.urlBackup,'_blank');};actions.appendChild(b);}
     if(dev.urlMonitoreo){const m=document.createElement('button');m.className='dev-link-btn monitoreo set';m.textContent='M';m.title='Monitoreo: '+dev.urlMonitoreo;m.onclick=e=>{e.stopPropagation();window.open(dev.urlMonitoreo,'_blank');};actions.appendChild(m);}
     hdr.appendChild(badge);hdr.appendChild(nameSpan);hdr.appendChild(actions);el.appendChild(hdr);
-    if(isAnt(dev)){const bn=document.createElement('div');bn.className='dev-body-name';bn.textContent=dev.label;bn.style.color=t.devText;bn.style.top=(HDR_H+6)+'px';el.appendChild(bn);}
+    if(isAnt(dev)||isCloud(dev)){const bn=document.createElement('div');bn.className='dev-body-name';bn.textContent=dev.label;bn.style.color=t.devText;bn.style.top=(HDR_H+6)+'px';el.appendChild(bn);}
     portPositions(dev).forEach((pp,idx)=>{
       const conn=findConn(dev.id,idx);const pt=dev.portTypes[idx]||'eth';const ptc=PT_COLORS[pt]||PT_COLORS.eth;
       const plbl=portTypeLabel(dev,idx);
@@ -372,7 +374,7 @@ devSearch.oninput=()=>{
   }
   matches.slice(0,10).forEach(d=>{
     const item=document.createElement('div');item.className='search-item';
-    const typeName={switch:'Switch',router:'Router',ups:'UPS',antenna:'Antena'}[d.type]||d.type;
+    const typeName={switch:'Switch',router:'Router',ups:'UPS',antenna:'Antena',cloud:'Nube/Proveedor'}[d.type]||d.type;
     item.innerHTML=`<div><span class="s-name">${d.label}</span><span class="s-type">${typeName}</span></div>`;
     item.onmousedown=e=>{e.preventDefault();zoomToDevice(d);devSearch.value='';searchResults.style.display='none';};
     searchResults.appendChild(item);
